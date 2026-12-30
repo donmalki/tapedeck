@@ -1,0 +1,19 @@
+{
+  "name": "Ukiyo-e",
+  "mascot": "luckycat",
+  "colors": {
+    "bg": "#c9d8e0",
+    "panel": "#efe6d0",
+    "text": "#1b293a",
+    "accent": "#17457a",
+    "display": "#f8f2e2"
+  },
+  "font": "Constantia, Cambria, serif",
+  "scheme": "light",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

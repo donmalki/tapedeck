@@ -1,0 +1,18 @@
+{
+  "name": "Afrofuturism",
+  "mascot": "astronaut",
+  "colors": {
+    "bg": "#12061f",
+    "panel": "#23103a",
+    "text": "#f0e3ff",
+    "accent": "#2ff3c8",
+    "display": "#0c0416"
+  },
+  "font": "\"Century Gothic\", \"Segoe UI\", sans-serif",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

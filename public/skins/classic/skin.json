@@ -1,0 +1,12 @@
+{
+  "name": "Classic",
+  "colors": {
+    "bg": "#16181a",
+    "panel": "#2b2f33",
+    "text": "#cfd6cf",
+    "accent": "#35e06a",
+    "display": "#0a0f0b"
+  },
+  "font": "Tahoma, Verdana, sans-serif",
+  "images": {}
+}

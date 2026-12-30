@@ -1,0 +1,18 @@
+{
+  "name": "Brutalist",
+  "mascot": "golem",
+  "colors": {
+    "bg": "#c8c8c0",
+    "panel": "#dcdcd4",
+    "text": "#0d0d0d",
+    "accent": "#a8000f",
+    "display": "#f1f1ea"
+  },
+  "font": "Arial, Helvetica, sans-serif",
+  "scheme": "light",
+  "frame": "flat",
+  "images": {
+    "background": "slabs.svg",
+    "panel": "concrete.svg"
+  }
+}

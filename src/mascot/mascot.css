@@ -1,0 +1,281 @@
+/* The mascot of the title bar: see pet.js. */
+.with-pet .window-title {
+  min-height: 24px;
+  line-height: 24px;
+}
+
+/* The song is always read: the mascot and its things pass behind it. */
+.with-pet .marquee {
+  position: relative;
+  z-index: 1;
+}
+
+/* The menu opens over both. */
+.with-pet .menu {
+  z-index: 2;
+}
+
+/* Where its ground starts, after the name. */
+.pet-lane {
+  display: inline-block;
+}
+
+/* Room for it to sit on the bars without covering the song. */
+.with-pet .timeline {
+  margin-top: 22px;
+}
+
+.pet-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--accent);
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+.pet-stage > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pet-stage svg {
+  display: block;
+  overflow: visible;
+}
+
+.food {
+  transform-origin: bottom center;
+}
+
+.zzz {
+  font: bold 11px/1 monospace;
+}
+
+.zzz small {
+  font-size: 8px;
+  vertical-align: top;
+}
+
+/* The evening sky fades in from the left, so that the name stays clear. */
+.sky {
+  --dusk: 0;
+  overflow: hidden;
+  background: linear-gradient(to top, #ffb347 0, #ff6f61 30%, #d9468f 62%, #5b3a8e 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+}
+
+.sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #6b2d6b, #14123a);
+  opacity: var(--dusk);
+}
+
+.sky i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.sun {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(#fff3b0, #ffcf3f 55%, #ff7a3d);
+  box-shadow: 0 0 10px 4px #ff9a3caa;
+}
+
+.sky .cloud {
+  height: 4px;
+  border-radius: 4px;
+  background: #ffc1cc;
+  box-shadow: 8px -3px 0 -0.5px #ff9fb2;
+}
+
+.sky .cloud.one {
+  width: 34px;
+  margin: 9px 0 0 55%;
+  animation: drift 11s linear infinite alternate;
+}
+
+.sky .cloud.two {
+  width: 22px;
+  margin: 17px 0 0 72%;
+  opacity: 0.8;
+  animation: drift 14s linear infinite alternate-reverse;
+}
+
+.sky.dawn {
+  background: linear-gradient(to top, #ffe0a3 0, #ffab9c 35%, #c3a6ee 65%, #79bdf0 100%);
+}
+
+.sky.dawn::after {
+  background: linear-gradient(to top, #2b2a63, #0b0d2c);
+}
+
+.sky.night {
+  background: linear-gradient(to top, #2a2f6e, #0b0d2c 60%, #05061a);
+}
+
+.sky.night::after,
+.sky.night .cloud,
+.sky:not(.dawn) .birds,
+.sky:not(.dawn):not(.night) .stars,
+.sky:not(.night) .stars.more {
+  display: none;
+}
+
+.sky .stars {
+  width: 2px;
+  height: 2px;
+  margin: 5px 0 0 45%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 24px 6px #fff, 47px -2px #fff, 71px 9px #fff, 96px 1px #fff, 119px 12px #fff, 33px 14px #fff, 140px 4px #fff;
+  opacity: var(--dusk);
+}
+
+.sky.night .stars {
+  opacity: 1;
+  animation: twinkle 1.9s ease-in-out infinite alternate;
+}
+
+.sky.night .stars.more {
+  margin: 17px 0 0 52%;
+  transform: scale(0.7);
+  animation-delay: -1s;
+}
+
+.sky .birds {
+  position: absolute;
+  top: 5px;
+  left: 68%;
+  z-index: 1;
+  overflow: visible;
+  fill: none;
+  stroke: #4a2f5e;
+  stroke-width: 1.3;
+  opacity: calc(1 - var(--dusk) * 2);
+  animation: fly 9s linear infinite;
+}
+
+/* A bright head with a tail that fades behind it, falling to the left. */
+.shoot {
+  width: 26px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, #fff, #9fd0ff66 40%, transparent);
+  box-shadow: -1px 0 4px #cfe6ff66;
+}
+
+.aura {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 45%, transparent) 0 30%, transparent 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* A dimmed house, two swinging spotlights and a low platform. */
+.lights {
+  --swing: 0deg;
+  width: 96px;
+  overflow: hidden;
+  background: radial-gradient(ellipse 50% 100% at 50% 60%, #000c 40%, transparent 100%);
+}
+
+.lights::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 22px;
+  width: 52px;
+  height: 4px;
+  border-radius: 3px 3px 0 0;
+  background: repeating-linear-gradient(to right, #ffd23f 0 3px, #7a4a1d 3px 9px);
+}
+
+.lights .beam {
+  position: absolute;
+  top: -3px;
+  width: 26px;
+  height: 34px;
+  transform-origin: top center;
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+}
+
+.beam.left {
+  left: 10px;
+  transform: rotate(calc(-28deg + var(--swing)));
+  background: linear-gradient(#ff5fa2ee, #ff5fa233);
+}
+
+.beam.right {
+  right: 10px;
+  transform: rotate(calc(28deg + var(--swing)));
+  background: linear-gradient(#4fd8ffee, #4fd8ff33);
+}
+
+.notes {
+  color: #ffd23f;
+  font: bold 10px sans-serif;
+}
+
+.notes i {
+  position: absolute;
+  font-style: normal;
+  text-shadow: 0 0 2px #000;
+}
+
+/* In front of the swimmer, so that the water covers it. */
+.pool {
+  box-sizing: border-box;
+  width: 46px;
+  height: 11px;
+  transform-origin: bottom;
+  border: 2px solid #e8eef2;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: radial-gradient(circle at 5px 0, transparent 3px, #35a7e0 3.5px) 0 0 / 10px 100% repeat-x;
+}
+
+.drops i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+}
+
+/* Faint, since it is the color of the words it passes behind. */
+.ladder {
+  box-sizing: border-box;
+  opacity: 0.55;
+  width: 14px;
+  border: solid var(--accent);
+  border-width: 0 2px;
+  background: repeating-linear-gradient(to bottom, transparent 0 5px, var(--accent) 5px 7px);
+}
+
+@keyframes twinkle {
+  to { opacity: 0.35; }
+}
+
+@keyframes drift {
+  to { translate: -28px 0; }
+}
+
+@keyframes fly {
+  from { translate: 60px 2px; }
+  to { translate: -90px -3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .with-pet .timeline {
+    margin-top: 0;
+  }
+}

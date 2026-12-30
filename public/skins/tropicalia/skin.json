@@ -1,0 +1,19 @@
+{
+  "name": "Tropicália",
+  "mascot": "toucan",
+  "colors": {
+    "bg": "#ffc459",
+    "panel": "#fce7b4",
+    "text": "#22301b",
+    "accent": "#005a38",
+    "display": "#fff5d6"
+  },
+  "font": "Candara, \"Trebuchet MS\", sans-serif",
+  "scheme": "light",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Bauhaus",
+  "mascot": "bauhaus",
+  "colors": {
+    "bg": "#e3ddca",
+    "panel": "#f1ecdc",
+    "text": "#151515",
+    "accent": "#1d3f9e",
+    "display": "#fbf8ee"
+  },
+  "font": "Bahnschrift, \"Segoe UI\", sans-serif",
+  "scheme": "light",
+  "frame": "flat",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

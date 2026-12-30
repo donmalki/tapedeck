@@ -1,0 +1,13 @@
+{
+  "name": "Midnight",
+  "mascot": "penguin",
+  "colors": {
+    "bg": "#0a1020",
+    "panel": "#18233f",
+    "text": "#cdd7ee",
+    "accent": "#3fdcff",
+    "display": "#060b18"
+  },
+  "font": "\"Lucida Console\", Consolas, monospace",
+  "images": {}
+}

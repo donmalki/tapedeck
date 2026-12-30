@@ -1,0 +1,18 @@
+{
+  "name": "Magical Realism",
+  "mascot": "dreamer",
+  "colors": {
+    "bg": "#0f2a24",
+    "panel": "#163a30",
+    "text": "#e9f3df",
+    "accent": "#ffd836",
+    "display": "#0a1f1a"
+  },
+  "font": "Cambria, Georgia, serif",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

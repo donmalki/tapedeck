@@ -1,0 +1,17 @@
+{
+  "name": "Matrix",
+  "mascot": "robotcat",
+  "colors": {
+    "bg": "#000000",
+    "panel": "#06120a",
+    "text": "#9df5b0",
+    "accent": "#00ff66",
+    "display": "#000000"
+  },
+  "font": "Consolas, \"Lucida Console\", monospace",
+  "images": {
+    "background": "rain.svg",
+    "panel": "rain-dim.svg",
+    "titlebar": "scan.svg"
+  }
+}

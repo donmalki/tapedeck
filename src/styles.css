@@ -1,0 +1,591 @@
+/* Skins override these six properties, and may set --titlebar-image,
+   --background-image and --panel-image. Only system fonts: none are downloaded. */
+:root {
+  --bg: #16181a;       /* page behind the windows */
+  --panel: #2b2f33;    /* window face and buttons */
+  --text: #cfd6cf;     /* labels */
+  --accent: #35e06a;   /* title bars, readouts, focus */
+  --display: #0a0f0b;  /* background of readouts, lists and inputs */
+  --font: Tahoma, Verdana, sans-serif;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0 16px;
+  background: var(--bg) var(--background-image, none);
+  color: var(--text);
+  font: 13px/1.35 var(--font);
+}
+
+/* Every message. Above the windows, so that none can hide them. */
+#notices {
+  position: fixed;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: min(320px, 100vw - 16px);
+  /* A window under a message can still be clicked and dragged. */
+  pointer-events: none;
+}
+
+#notices p {
+  margin: 0;
+  padding: 2px 6px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+/* Kept in the page, so that screen readers notice when text arrives. */
+#notices p:empty {
+  padding: 0;
+  border: 0;
+}
+
+.window {
+  position: fixed;
+  box-sizing: border-box;
+  max-width: 100vw;
+  background: var(--panel) var(--panel-image, none);
+  border: 2px solid;
+  border-color: color-mix(in srgb, var(--panel), white 25%) color-mix(in srgb, var(--panel), black 55%)
+    color-mix(in srgb, var(--panel), black 55%) color-mix(in srgb, var(--panel), white 25%);
+}
+
+.window-title {
+  padding: 2px 6px;
+  background: var(--display) var(--titlebar-image, none);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.window-body {
+  padding: 6px;
+}
+
+/* The installed app fits its browser window to what is in it, so the page must
+   be able to scroll to anything that does not fit. */
+.app body {
+  padding: 0;
+}
+
+.app .window,
+.app #notices {
+  position: absolute;
+}
+
+.app #notices {
+  right: auto;
+  width: 500px;
+  max-width: none;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* When the windows run past the screen, the messages stay at its foot. */
+.app #notices.pinned {
+  position: fixed;
+  top: auto;
+  bottom: 0;
+}
+
+/* Browsers have a minimum width, wider than a window: a single column fills it. */
+.app.stacked .window,
+.app.stacked #notices {
+  width: 100% !important;
+  max-width: 520px;
+}
+
+/* Above the other windows while its menu is open, and above the messages. */
+.window.menu-open {
+  z-index: 2;
+}
+
+.window-title button {
+  margin-right: 6px;
+  padding: 0 2px;
+  vertical-align: middle;
+}
+
+.window-title svg,
+.controls svg {
+  display: block;
+}
+
+.window-title svg {
+  width: 12px;
+  height: 12px;
+}
+
+.menu:not([hidden]) {
+  position: absolute;
+  top: 22px;
+  left: 2px;
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+}
+
+.menu p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.window.collapsed > .window-body {
+  display: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: var(--text);
+}
+
+button {
+  padding: 1px 8px;
+  background: var(--panel);
+  border: 2px outset color-mix(in srgb, var(--panel), white 25%);
+  cursor: pointer;
+}
+
+button:active {
+  border-style: inset;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input:not([type='range']),
+select,
+.display,
+.tracks {
+  background: var(--display);
+  color: var(--accent);
+  border: 2px inset color-mix(in srgb, var(--panel), white 25%);
+  padding: 2px 4px;
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+button[aria-pressed='true'] {
+  border-style: inset;
+  color: var(--accent);
+}
+
+.main-window {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+/* The window holds one of these per source, and shows one. */
+.main-window[hidden],
+.library[hidden] {
+  display: none;
+}
+
+.main-window input[type='range'] {
+  width: 100%;
+  margin: 0;
+}
+
+.now {
+  display: flex;
+  gap: 6px;
+}
+
+/* Spotify's rules: the artwork as it is, not cropped or covered, 4px corners. */
+.now img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.now img[hidden] {
+  display: none;
+}
+
+.now .display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  min-height: 96px;
+}
+
+.readout {
+  flex: 1;
+  min-width: 0;
+}
+
+.readout .marquee {
+  font-size: 18px;
+}
+
+.timeline:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeline [data-part='time'] {
+  font-size: 28px;
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85em;
+}
+
+.logo {
+  margin: 0 0 4px;
+  overflow: hidden;
+  color: var(--accent);
+  font: 14px/1.1 Consolas, 'Courier New', monospace;
+}
+
+.logo-mark {
+  font-family: Consolas, 'Courier New', monospace;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Decoration: see src/ui/bars.js. Cut into segments, like an old level meter. */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 28px;
+  overflow: hidden;
+}
+
+.bars span {
+  width: 5px;
+  height: 100%;
+  background: repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 4px);
+  transform-origin: bottom;
+  animation: bar 600ms ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.bars.playing span {
+  animation-play-state: running;
+}
+
+@keyframes bar {
+  from { transform: scaleY(0.15); }
+}
+
+/* The white logo on black in every skin, with half its height kept clear around it. */
+.spotify-mark {
+  display: inline-flex;
+  padding: 11px;
+  background: #000;
+}
+
+.spotify-mark img {
+  width: 76px;
+  height: auto;
+}
+
+.window a {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.tracks li > a {
+  text-decoration: none;
+}
+
+.chooser a {
+  align-self: center;
+  font-size: 0.85em;
+}
+
+/* One row: the transport buttons, then the volume and the window buttons in
+   what is left. A narrow page wraps them onto a second one. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lower {
+  display: flex;
+  flex: 1;
+  min-width: 170px;
+  align-items: center;
+  gap: 2px;
+}
+
+.lower input {
+  flex: 1;
+  min-width: 0;
+}
+
+.lower [data-part='mute'] {
+  padding: 2px 4px;
+  color: var(--accent);
+}
+
+.lower [data-part='mute'] svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* A wedge that rises to the right and fills up to the level. */
+.lower input[type='range'] {
+  appearance: none;
+  height: 22px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--accent) var(--level, 100%),
+    color-mix(in srgb, var(--accent) 22%, transparent) var(--level, 100%));
+  clip-path: polygon(0 80%, 100% 0, 100% 100%, 0 100%);
+}
+
+.lower input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 2px;
+  height: 22px;
+}
+
+.lower input[type='range']::-moz-range-thumb {
+  width: 2px;
+  height: 22px;
+  border: 0;
+  background: transparent;
+}
+
+/* The wedge is cut out of the slider, its outline too: mark the percentage. */
+.lower input[type='range']:focus-visible + [data-part='level'] {
+  outline: 1px solid var(--accent);
+}
+
+.lower [data-part='level'] {
+  min-width: 4ch;
+  margin-right: 2px;
+  color: var(--accent);
+  font-size: 0.85em;
+  text-align: right;
+}
+
+.lower button {
+  font-size: 0.85em;
+  padding: 1px 4px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.controls button {
+  padding: 3px 5px;
+  color: var(--accent);
+}
+
+.controls svg {
+  width: 16px;
+  height: 16px;
+}
+
+.skin:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skin select {
+  flex: 1;
+  min-width: 0;
+}
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* The title enters from the right and leaves on the left. The negative delay
+   starts it part way in, so the readout is not blank when the page opens. */
+.marquee > span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 15s linear -6s infinite;
+}
+
+@keyframes marquee {
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    text-overflow: ellipsis;
+  }
+
+  .marquee > span {
+    display: inline;
+    padding-left: 0;
+    animation: none;
+  }
+
+  .bars span {
+    animation: none;
+    transform: scaleY(0.4);
+  }
+}
+
+.library {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.library > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.search-row,
+.chooser {
+  display: flex;
+  gap: 2px;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chooser select {
+  flex: 1;
+  min-width: 0;
+}
+
+.library button[data-cmd='play-all'] {
+  margin-top: 6px;
+}
+
+/* In a row with Back. */
+.chooser button[data-cmd='play-all'] {
+  margin-top: 0;
+}
+
+.note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Long lists scroll inside their window. */
+.tracks {
+  margin: 0;
+  font-size: 14px;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tracks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+  user-select: none;
+}
+
+.tracks li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tracks li:hover,
+.tracks li:focus-within {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.tracks li[aria-current] {
+  font-weight: bold;
+}
+
+.tracks li.unplayable {
+  opacity: 0.5;
+}
+
+.tracks li.unplayable:hover {
+  background: none;
+}
+
+/* Inside the row, where the scrolling list cannot clip it. */
+.tracks li:focus-visible {
+  outline-offset: -1px;
+}
+
+/* What a skin's "scheme" and "frame" switch on. */
+[data-scheme='light'] {
+  color-scheme: light;
+}
+
+[data-frame='flat'] .window {
+  border: 3px solid var(--text);
+}
+
+[data-frame='flat'] .window-title {
+  border-bottom: 3px solid var(--text);
+}
+
+[data-frame='flat'] :is(button, input:not([type='range']), select, .display, .tracks) {
+  border: 2px solid var(--text);
+}
+
+/* No bevel to push in, so a button that is down is inverted. */
+[data-frame='flat'] button:is(:active, [aria-pressed='true']) {
+  background: var(--accent);
+  color: var(--display);
+}
+
+/* A skin's "band": the title bar drawing gets a strip of its own, under the
+   letters. It is 8px high. */
+[data-band] .window-title {
+  padding-bottom: 10px;
+  background: var(--titlebar-image, none) left bottom repeat-x, var(--display);
+}

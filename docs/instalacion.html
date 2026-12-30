@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar Tapedeck</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #16181a; --panel: #2b2e33; --well: #0a0d0b; --line: #4a4f57; --text: #e4e6e8;
+    --soft: #b3b9c0; --green: #33dd66; --amber: #ffc857;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 5rem; }
+  a { color: var(--green); }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  header { border: 2px solid var(--line); background: var(--panel); }
+  .bar { background: var(--well); color: var(--green); font: 700 .85rem var(--mono); letter-spacing: .12em; padding: .4rem .8rem; }
+  .screen { padding: 1.4rem; }
+  h1 { margin: 0 0 .5rem; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.15; color: var(--green); text-wrap: balance; }
+  header p { margin: 0; }
+  h2 { margin: 3rem 0 .75rem; font-size: 1.45rem; line-height: 1.25; text-wrap: balance; }
+  h2 .n { color: var(--green); font-family: var(--mono); margin-right: .35em; }
+  h3 { margin: 1.75rem 0 .4rem; font-size: 1.08rem; }
+  p, ul, ol { margin: .7rem 0; }
+  li { margin: .4rem 0; }
+  li::marker { color: var(--green); font-weight: 700; }
+  nav ol { columns: 2; column-gap: 2rem; padding-left: 1.4rem; }
+  @media (max-width: 34rem) { nav ol { columns: 1; } }
+  code { font: .92em var(--mono); background: var(--well); padding: .1em .35em; overflow-wrap: anywhere; }
+  .ui { font-weight: 600; color: #fff; }
+  .cmd { position: relative; margin: .8rem 0; background: var(--well); border: 1px solid var(--line); }
+  .cmd pre { margin: 0; padding: .8rem 6rem .8rem .9rem; overflow-x: auto; font: .92rem/1.5 var(--mono); color: var(--green); }
+  .cmd button { position: absolute; top: .4rem; right: .4rem; }
+  button { font: 600 .82rem "Segoe UI", sans-serif; color: var(--text); background: var(--panel); border: 1px solid var(--line); padding: .35rem .7rem; cursor: pointer; }
+  button:hover { border-color: var(--green); }
+  .out { margin: .8rem 0; padding: .8rem .9rem; background: var(--well); border-left: 3px solid var(--line); font: .9rem/1.5 var(--mono); color: var(--soft); overflow-x: auto; white-space: pre; }
+  .ok, .ojo { margin: 1rem 0; padding: .7rem 1rem; background: var(--panel); border-left: 4px solid var(--green); }
+  .ojo { border-color: var(--amber); }
+  .ok > :first-child, .ojo > :first-child { margin-top: 0; }
+  .ok > :last-child, .ojo > :last-child { margin-bottom: 0; }
+  details { margin: 1rem 0; border: 1px solid var(--line); padding: .6rem 1rem; }
+  summary { cursor: pointer; font-weight: 600; }
+  figure { margin: 1.2rem 0; }
+  img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); }
+  figcaption { font-size: .9rem; color: var(--soft); margin-top: .4rem; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .96rem; }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .7rem; border-bottom: 1px solid var(--line); }
+  th { color: var(--green); }
+  label { display: block; font-weight: 600; margin-top: 1rem; }
+  input { width: 100%; margin-top: .3rem; padding: .55rem .7rem; font: 1rem var(--mono); color: var(--green); background: var(--well); border: 1px solid var(--line); }
+  .hint { font-size: .9rem; color: var(--soft); min-height: 1.5em; margin: .3rem 0; }
+  @media print { body { background: #fff; color: #000; } button { display: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="bar">[o=o] TAPEDECK</div>
+  <div class="screen">
+    <h1>Instala Tapedeck en tu computador</h1>
+    <p>Tapedeck es un reproductor de música liviano, al estilo del Winamp antiguo, sin anuncios ni rastreo.
+    Al terminar esta guía lo tendrás como una app con su propio icono, tocando música de YouTube sin iniciar sesión.
+    Conectar Spotify es opcional.</p>
+  </div>
+</header>
+
+<nav aria-label="Contenido">
+  <ol>
+    <li><a href="#programas">Instala Python y Node.js</a></li>
+    <li><a href="#descargar">Descarga Tapedeck</a></li>
+    <li><a href="#iniciar">Inícialo por primera vez</a></li>
+    <li><a href="#app">Instálalo como app</a></li>
+    <li><a href="#youtube">Escucha YouTube</a></li>
+    <li><a href="#spotify">Conecta Spotify (opcional)</a></li>
+    <li><a href="#diario">El uso de cada día</a></li>
+    <li><a href="#actualizar">Actualiza o desinstala</a></li>
+    <li><a href="#problemas">Si algo falla</a></li>
+  </ol>
+</nav>
+
+<div class="ok">
+  <p><strong>Qué necesitas:</strong> Windows 10 u 11, Google Chrome o Microsoft Edge, y conexión a internet.
+  Para usar Spotify, además, una cuenta <strong>Premium</strong>. Todo lo demás es gratis.</p>
+</div>
+
+<h2 id="programas"><span class="n">1</span>Instala Python y Node.js</h2>
+<p>Son los dos programas que hacen funcionar a Tapedeck. Si ya los tienes, pasa a la comprobación.</p>
+<ol>
+  <li><strong>Python 3.11 o posterior.</strong> Descárgalo de <a href="https://www.python.org/downloads/">python.org/downloads</a> y ejecuta el instalador con las opciones que trae marcadas.</li>
+  <li><strong>Node.js 22.13 o posterior.</strong> Descarga la versión <span class="ui">LTS</span> de <a href="https://nodejs.org/">nodejs.org</a> y ejecuta el instalador, también con sus opciones normales.</li>
+</ol>
+<h3>Comprueba que quedaron instalados</h3>
+<p>Abre el menú Inicio, escribe <code>PowerShell</code> y presiona Enter. En la ventana que aparece, copia cada línea y presiona Enter:</p>
+<div class="cmd"><pre>py --version</pre></div>
+<div class="cmd"><pre>node --version</pre></div>
+<p>Cada una debe responder con un número de versión, por ejemplo:</p>
+<div class="out">Python 3.14.0
+v24.11.0</div>
+<p>Si dice que el comando no se reconoce, cierra PowerShell y ábrelo otra vez: solo ve los programas instalados antes de abrirlo.</p>
+
+<h2 id="descargar"><span class="n">2</span>Descarga Tapedeck</h2>
+<ol>
+  <li>Entra a <a href="https://github.com/donmalki/tapedeck">github.com/donmalki/tapedeck</a>.</li>
+  <li>Presiona el botón verde <span class="ui">Code</span> y luego <span class="ui">Download ZIP</span>.</li>
+  <li>En tu carpeta Descargas, haz clic derecho en el archivo ZIP y elige <span class="ui">Extraer todo</span>.</li>
+  <li>Mueve la carpeta extraída a un lugar donde se vaya a quedar, por ejemplo <code>Documentos</code>. Tapedeck funciona desde ahí, así que no la borres después.</li>
+</ol>
+<div class="ojo"><p>No abras Tapedeck desde dentro del ZIP: primero hay que extraerlo.</p></div>
+<details>
+  <summary>Si usas Git</summary>
+  <p>Clonar el repositorio hace más fáciles las actualizaciones:</p>
+  <div class="cmd"><pre>git clone https://github.com/donmalki/tapedeck.git</pre></div>
+</details>
+
+<h2 id="iniciar"><span class="n">3</span>Inícialo por primera vez</h2>
+<ol>
+  <li>Abre la carpeta de Tapedeck. Es la que contiene, entre otros, los archivos <code>README.md</code> y <code>package.json</code>.</li>
+  <li>Haz doble clic en <span class="ui">Tapedeck.cmd</span>. Windows puede mostrarlo solo como «Tapedeck», de tipo «Script de comandos de Windows».</li>
+  <li>Si Windows muestra un aviso de seguridad porque el archivo viene de internet, elige <span class="ui">Más información</span> y <span class="ui">Ejecutar de todas formas</span>, o <span class="ui">Ejecutar</span>.</li>
+</ol>
+<p>Se abre una ventana negra. La primera vez descarga lo que necesita y lo guarda dentro de esa misma carpeta; puede tardar unos minutos. Las siguientes veces parte en unos segundos. Está lista cuando ves esto:</p>
+<div class="out">Tapedeck is ready: http://127.0.0.1:47123
+Keep this window open while you use YouTube. Close it to stop.</div>
+<div class="ojo"><p><strong>No cierres esa ventana todavía.</strong> Puedes minimizarla. Mientras está abierta, YouTube funciona.</p></div>
+
+<h2 id="app"><span class="n">4</span>Instálalo como app</h2>
+<ol>
+  <li>Abre esta dirección en Chrome o Edge:
+    <div class="cmd"><pre>http://127.0.0.1:47123</pre></div>
+  </li>
+  <li>Al final de la barra de direcciones aparece un icono para instalar la app. Presiónalo y confirma con <span class="ui">Instalar</span>.</li>
+</ol>
+<p>Tapedeck se abre en su propia ventana y queda en el menú Inicio como cualquier programa.</p>
+<details>
+  <summary>No veo el icono de instalar</summary>
+  <ul>
+    <li><strong>Chrome:</strong> menú <span class="ui">⋮</span>, <span class="ui">Enviar, guardar y compartir</span>, <span class="ui">Instalar página como aplicación</span>.</li>
+    <li><strong>Edge:</strong> menú <span class="ui">⋯</span>, <span class="ui">Más herramientas</span>, <span class="ui">Aplicaciones</span>, <span class="ui">Instalar este sitio como una aplicación</span>.</li>
+  </ul>
+  <p>Los nombres pueden variar un poco según la versión del navegador.</p>
+</details>
+<p>Esa dirección existe solo dentro de tu computador: nadie más puede entrar a ella.</p>
+
+<h2 id="youtube"><span class="n">5</span>Escucha YouTube</h2>
+<figure>
+  <img src="data:image/png;base64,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" width="526" height="318" alt="Tapedeck con YouTube elegido: el reproductor arriba y, debajo, la ventana Library con los botones Spotify y YouTube y el cuadro de búsqueda.">
+  <figcaption>Así se ve al abrirlo por primera vez. La app está en inglés por ahora.</figcaption>
+</figure>
+<ol>
+  <li>En la ventana <span class="ui">Library</span>, comprueba que <span class="ui">YouTube</span> esté elegido.</li>
+  <li>Escribe una canción o un artista y presiona Enter.</li>
+  <li>Haz <strong>doble clic</strong> en una canción para escucharla. La primera puede tardar unos 10 segundos en sonar; las siguientes se preparan solas y empiezan de inmediato.</li>
+</ol>
+<div class="table"><table>
+  <tr><th>Para…</th><th>Usa…</th></tr>
+  <tr><td>Que una canción suene después de la actual</td><td><span class="ui">Next</span>, junto a la canción</td></tr>
+  <tr><td>Agregarla al final de la cola</td><td><span class="ui">Queue</span>, junto a la canción</td></tr>
+  <tr><td>Buscar listas públicas</td><td><span class="ui">Playlists</span>, doble clic en una y luego <span class="ui">Play all</span></td></tr>
+  <tr><td>Cambiar el aspecto</td><td><span class="ui">☰</span> y elige un <span class="ui">Skin</span></td></tr>
+</table></div>
+<p>Todavía no hay álbumes, reproducción aleatoria ni repetición para YouTube.</p>
+<div class="ok"><p><strong>Si solo quieres YouTube, ya terminaste.</strong> Sigue en <a href="#diario">El uso de cada día</a>.</p></div>
+
+<h2 id="spotify"><span class="n">6</span>Conecta Spotify (opcional)</h2>
+<p>Necesitas Spotify Premium y un <strong>Client ID</strong>: un código que Spotify te da gratis y que identifica a tu copia de Tapedeck.</p>
+<h3>Consigue tu Client ID</h3>
+<ol>
+  <li>Entra a <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a> con tu cuenta de Spotify y crea una app. El nombre y la descripción son libres.</li>
+  <li>En <span class="ui">Redirect URIs</span>, agrega esta dirección exactamente así:
+    <div class="cmd"><pre>http://127.0.0.1:47123/callback</pre></div>
+    No la cambies por <code>localhost</code>: Spotify no lo acepta.
+  </li>
+  <li>Si el formulario pregunta qué API vas a usar, marca <span class="ui">Web API</span> y <span class="ui">Web Playback SDK</span>.</li>
+  <li>Guarda y copia el <span class="ui">Client ID</span>. El «Client secret» no se necesita: no lo copies ni lo compartas.</li>
+</ol>
+<h3>Entrégaselo a Tapedeck</h3>
+<ol>
+  <li>Abre la carpeta de Tapedeck, haz clic en la barra de direcciones del Explorador, escribe <code>powershell</code> y presiona Enter. Se abre una ventana que ya está en esa carpeta.</li>
+  <li>Pega aquí tu Client ID para armar el comando. Esta página no lo guarda ni lo envía a ninguna parte.
+    <label for="cid">Client ID</label>
+    <input id="cid" autocomplete="off" spellcheck="false" placeholder="32 letras y números">
+    <p class="hint" id="hint" role="status"></p>
+  </li>
+  <li>Copia el comando, pégalo en PowerShell y presiona Enter. Crea un archivo llamado <code>.env.local</code>:
+    <div class="cmd"><pre id="envcmd">Set-Content .env.local "VITE_SPOTIFY_CLIENT_ID=tu-client-id"</pre></div>
+  </li>
+  <li>Cierra la ventana negra de Tapedeck, si está abierta, y vuelve a hacer doble clic en <span class="ui">Tapedeck.cmd</span>.</li>
+  <li>Abre Tapedeck, ciérralo y ábrelo otra vez, para que tome el cambio.</li>
+  <li>Presiona <span class="ui">☰</span>, luego <span class="ui">Log in with Spotify</span>, y acepta. En <span class="ui">Library</span>, elige <span class="ui">Spotify</span>.</li>
+</ol>
+<div class="ojo"><p><strong>¿Lo usará otra persona con tu Client ID?</strong> Agrega su cuenta en <span class="ui">User Management</span>, en la página de tu app de Spotify (hasta cinco personas). Cada 180 días Spotify pide iniciar sesión de nuevo.</p></div>
+
+<h2 id="diario"><span class="n">7</span>El uso de cada día</h2>
+<div class="table"><table>
+  <tr><th>Quieres escuchar…</th><th>Haz esto</th></tr>
+  <tr><td><strong>YouTube</strong></td><td>Doble clic en <span class="ui">Tapedeck.cmd</span>, minimiza su ventana y abre Tapedeck desde el menú Inicio.</td></tr>
+  <tr><td><strong>Solo Spotify</strong></td><td>Abre Tapedeck desde el menú Inicio. No hace falta nada más.</td></tr>
+</table></div>
+<p>Para detener YouTube por completo, cierra la ventana negra.</p>
+<details>
+  <summary>Que se inicie solo con Windows</summary>
+  <ol>
+    <li>Haz clic derecho en <span class="ui">Tapedeck.cmd</span> y crea un acceso directo. En Windows 11 está en <span class="ui">Mostrar más opciones</span>.</li>
+    <li>Presiona <kbd>Windows</kbd> + <kbd>R</kbd>, escribe <code>shell:startup</code> y presiona Enter.</li>
+    <li>Mueve el acceso directo a la carpeta que se abrió.</li>
+    <li>Haz clic derecho en él, elige <span class="ui">Propiedades</span> y, en <span class="ui">Ejecutar</span>, selecciona <span class="ui">Minimizada</span>.</li>
+  </ol>
+  <p>Para quitarlo, borra ese acceso directo.</p>
+</details>
+
+<h2 id="actualizar"><span class="n">8</span>Actualiza o desinstala</h2>
+<h3>Actualizar</h3>
+<ol>
+  <li>Cierra la ventana negra.</li>
+  <li>Trae la versión nueva:
+    <ul>
+      <li><strong>Con ZIP:</strong> descárgalo y extráelo como en el paso 2. Si usas Spotify, copia el archivo <code>.env.local</code> de la carpeta anterior a la nueva. Después puedes borrar la anterior.</li>
+      <li><strong>Con Git:</strong> en la carpeta de Tapedeck, ejecuta <code>git pull</code>.</li>
+    </ul>
+  </li>
+  <li>Doble clic en <span class="ui">Tapedeck.cmd</span>. Abre Tapedeck, ciérralo y ábrelo otra vez.</li>
+</ol>
+<h3>Desinstalar</h3>
+<ol>
+  <li>En la ventana de Tapedeck, abre el menú del navegador (<span class="ui">⋮</span> o <span class="ui">⋯</span>) y elige desinstalar. También puedes marcar la opción de borrar sus datos.</li>
+  <li>Cierra la ventana negra y borra la carpeta de Tapedeck.</li>
+  <li>Si conectaste Spotify, quita el acceso en <a href="https://www.spotify.com/account/apps/">spotify.com/account/apps</a>.</li>
+</ol>
+
+<h2 id="problemas"><span class="n">9</span>Si algo falla</h2>
+<div class="table"><table>
+  <tr><th>Ves esto</th><th>Haz esto</th></tr>
+  <tr><td><code>Python was not found</code><br><code>Node.js was not found</code></td><td>Instala el programa que falta (paso 1) y vuelve a abrir <span class="ui">Tapedeck.cmd</span>.</td></tr>
+  <tr><td><code>This Python is too old</code><br><code>Node.js … is too old</code></td><td>Instala la versión actual desde la página que indica el mensaje.</td></tr>
+  <tr><td><code>Tapedeck is already running</code></td><td>Ya hay otra ventana negra abierta. Úsala, o ciérrala y prueba otra vez.</td></tr>
+  <tr><td><code>The YouTube helper is not running.</code></td><td>La ventana negra está cerrada. Abre <span class="ui">Tapedeck.cmd</span>.</td></tr>
+  <tr><td><code>YouTube did not answer as expected</code>, o las canciones dejan de sonar</td><td>Prueba otra vez en un momento. Si sigue igual, YouTube cambió algo: <a href="#actualizar">actualiza Tapedeck</a>. Si no hay versión nueva, usa el comando de más abajo.</td></tr>
+  <tr><td><code>Spotify is not set up on this computer</code></td><td>Falta el Client ID: revisa el <a href="#spotify">paso 6</a>. Si ya lo hiciste, cierra Tapedeck y ábrelo otra vez.</td></tr>
+  <tr><td>Spotify muestra un error de <code>redirect URI</code></td><td>La dirección del paso 6 no está igual en tu app de Spotify. Cópiala otra vez, sin espacios ni barra al final.</td></tr>
+  <tr><td>La instalación se cortó a la mitad</td><td>Borra las carpetas <code>node_modules</code> y <code>.venv</code> dentro de la de Tapedeck, y abre <span class="ui">Tapedeck.cmd</span>.</td></tr>
+</table></div>
+<h3>Actualizar solo la parte de YouTube</h3>
+<p>Cierra la ventana negra, abre PowerShell en la carpeta de Tapedeck, como en el paso 6, y ejecuta:</p>
+<div class="cmd"><pre>.venv\Scripts\python -m pip install -U yt-dlp yt-dlp-ejs</pre></div>
+
+<h2>Privacidad y límites</h2>
+<ul>
+  <li>Tapedeck no tiene anuncios, estadísticas ni servidor propio. Se conecta solo a YouTube y Spotify, que sí ven lo que escuchas en cada uno.</li>
+  <li>No guarda canciones en tu computador.</li>
+  <li>Es para uso personal, sin fines de lucro. Los términos de YouTube no permiten obtener el audio de esta forma, y YouTube podría bloquearlo. Decide si quieres usarlo sabiendo eso.</li>
+  <li>Tapedeck no está hecho ni respaldado por Spotify o YouTube.</li>
+  <li>El código es público, aunque es un proyecto personal. Puedes copiarlo y adaptarlo como quieras 🏴‍☠️, sin fines comerciales: la licencia es <a href="https://github.com/donmalki/tapedeck/blob/main/LICENSE.md">PolyForm Noncommercial</a>.</li>
+</ul>
+</main>
+<script>
+  for (const box of document.querySelectorAll('.cmd')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Copiar';
+    let revert;
+    button.addEventListener('click', async () => {
+      const pre = box.querySelector('pre');
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        button.textContent = 'Copiado';
+      } catch {
+        getSelection().selectAllChildren(pre);
+        button.textContent = 'Ctrl + C';
+      }
+      clearTimeout(revert);
+      revert = setTimeout(() => { button.textContent = 'Copiar'; }, 1500);
+    });
+    box.append(button);
+  }
+  const cid = document.getElementById('cid');
+  cid.addEventListener('input', () => {
+    const id = cid.value.trim();
+    const valid = /^[0-9a-f]{32}$/i.test(id);
+    document.getElementById('envcmd').textContent = `Set-Content .env.local "VITE_SPOTIFY_CLIENT_ID=${valid ? id : 'tu-client-id'}"`;
+    document.getElementById('hint').textContent = !id ? '' : valid ? 'Listo: copia el comando de abajo.' : 'Un Client ID tiene 32 caracteres, con números y letras de la a a la f.';
+  });
+</script>
+</body>
+</html>

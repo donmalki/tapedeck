@@ -1,0 +1,19 @@
+{
+  "name": "Art Nouveau",
+  "mascot": "fairy",
+  "colors": {
+    "bg": "#c4caa6",
+    "panel": "#ece4c6",
+    "text": "#2d311e",
+    "accent": "#46531c",
+    "display": "#f7f1da"
+  },
+  "font": "\"Book Antiqua\", \"Palatino Linotype\", serif",
+  "scheme": "light",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Hellenic",
+  "mascot": "owl",
+  "colors": {
+    "bg": "#c8704a",
+    "panel": "#d78556",
+    "text": "#140b06",
+    "accent": "#1c0f07",
+    "display": "#eab079"
+  },
+  "font": "\"Palatino Linotype\", Georgia, serif",
+  "scheme": "light",
+  "frame": "flat",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

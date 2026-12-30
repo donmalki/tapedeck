@@ -1,0 +1,18 @@
+{
+  "name": "Andean",
+  "mascot": "llama",
+  "colors": {
+    "bg": "#4a1a12",
+    "panel": "#3a1711",
+    "text": "#f6e6cf",
+    "accent": "#f4b53f",
+    "display": "#1f0c09"
+  },
+  "font": "\"Trebuchet MS\", Verdana, sans-serif",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}

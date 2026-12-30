@@ -1,0 +1,13 @@
+{
+  "name": "Amber",
+  "mascot": "fox",
+  "colors": {
+    "bg": "#1c1410",
+    "panel": "#3a2a1e",
+    "text": "#ecdcc4",
+    "accent": "#ffb43a",
+    "display": "#140d08"
+  },
+  "font": "\"Trebuchet MS\", Verdana, sans-serif",
+  "images": {}
+}

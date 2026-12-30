@@ -1,0 +1,18 @@
+{
+  "name": "Gothic",
+  "mascot": "ghost",
+  "colors": {
+    "bg": "#0b0709",
+    "panel": "#1b1115",
+    "text": "#dccfd3",
+    "accent": "#e8657c",
+    "display": "#060304"
+  },
+  "font": "Garamond, \"Times New Roman\", serif",
+  "band": true,
+  "images": {
+    "background": "background.svg",
+    "panel": "panel.svg",
+    "titlebar": "titlebar.svg"
+  }
+}
