@@ -1,12 +1,18 @@
 import { describe, expect, test, vi } from 'vitest';
 import { createYouTubeApi } from '../src/youtube/api.js';
-import { AHEAD, BEHIND, END_LEAD, afterFailure, nextStep, songAt } from '../src/youtube/feeder.js';
+import { AHEAD, BEHIND, END_LEAD, afterFailure, loadingPercent, nextStep, songAt } from '../src/youtube/feeder.js';
 import { fragmentAt } from '../src/youtube/mp4.js';
 import { createQueue } from '../src/youtube/queue.js';
 import { songFile } from './youtube-fakes.js';
 
 const reply = (body, { ok = true, status = 200, headers = {} } = {}) => ({
   ok, status, headers: { get: (name) => headers[name] ?? null }, json: async () => body, arrayBuffer: async () => body,
+});
+
+test('loadingPercent rises fast, then slowly, and never says it is done', () => {
+  expect([0, 3000, 7000].map(loadingPercent)).toEqual([0, 47, 74]);
+  expect(loadingPercent(26_000)).toBeLessThan(90);
+  expect(loadingPercent(3_600_000)).toBeLessThan(90);
 });
 
 describe('api', () => {

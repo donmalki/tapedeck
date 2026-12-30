@@ -64,6 +64,7 @@ export function createApp({ session, storage, fetch, loadSdk, createYouTube, ski
     setText($('error'), spotify ? messages.error : '');
     setText($('player-error'), side.state?.error ?? '');
     pet.setPlaying(Boolean(side.playing));
+    pet.setLoading(side.state?.coming, side.state?.loading, side.state?.track);
   }
 
   function showStatus(text) {

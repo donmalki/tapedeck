@@ -234,6 +234,14 @@ button[aria-pressed='true'] {
   display: none;
 }
 
+/* A nail, and room for the first cover. */
+.nail {
+  box-sizing: border-box;
+  border: 1px dashed color-mix(in srgb, var(--accent), transparent 65%);
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 8px, var(--accent) 2.5px, transparent 3px);
+}
+
 .now .display {
   display: flex;
   align-items: center;
@@ -260,6 +268,11 @@ button[aria-pressed='true'] {
 
 .timeline [data-part='time'] {
   font-size: 28px;
+}
+
+/* While a YouTube song is on its way, the mascot paints its cover here. */
+.timeline.blank > * {
+  visibility: hidden;
 }
 
 .brand {

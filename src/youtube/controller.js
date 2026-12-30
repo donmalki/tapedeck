@@ -1,11 +1,12 @@
 // Plays YouTube songs, with the same functions and state as Spotify's controller.
-import { FAILED_RETRY_MS, HELPER_RETRY_MS, REPLACE_LEAD, SONG_FAILS, songAt } from './feeder.js';
+import { FAILED_RETRY_MS, HELPER_RETRY_MS, REPLACE_LEAD, SONG_FAILS, loadingPercent, songAt } from './feeder.js';
 import { createMonitor } from './monitor.js';
 import { createQueue } from './queue.js';
 import { createStream } from './stream.js';
 
 const TICK_MS = 500;
 const WATCH_MS = 20;
+const LOADING_AFTER_MS = 500; // a prepared song is there before this
 const HELPER_DOWN = 'The YouTube helper is not running.';
 const NOT_ANSWERING = 'YouTube is not answering. Trying again soon.';
 const BLOCKED = 'The browser blocked playback. Press play again.';
@@ -18,7 +19,7 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
   const subscribers = new Set();
   // The song that is heard, as it is in the stream.
   let current = null;
-  // A change to a song asked for, while the current one goes on: {entry, how, t0, wantPlay, request, song, cut}.
+  // A change to a song asked for, while the current one goes on: {entry, how, t0, since, wantPlay, request, song, cut}.
   let jump = null;
   // The request for the song that is to follow the current one.
   let pending = null;
@@ -55,7 +56,15 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
     return song.track;
   }
 
+  // How long the song asked for has been on its way, or null while there is nothing to show.
+  function loadingMs() {
+    if (!jump || downSince !== null || Date.now() < stall) return null;
+    const ms = Date.now() - jump.since;
+    return ms < LOADING_AFTER_MS ? null : ms;
+  }
+
   function publish() {
+    const waited = loadingMs();
     const track = current ? trackOf(current) : null;
     let positionMs = 0;
     if (current && currentIndex() >= 0) {
@@ -67,6 +76,8 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
       paused: current === null || finished || audio.paused,
       track, positionMs, shuffle: false, repeat: 'off', volume,
       error: downSince !== null ? HELPER_DOWN : blocked ?? notice,
+      loading: waited === null ? null : loadingPercent(waited),
+      coming: waited === null ? null : jump.entry.track,
     };
     if (state && Object.keys(next).every((key) => next[key] === state[key])) return;
     state = next;
@@ -171,7 +182,7 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
     failures = [];
     entry.failed = false;
     const next = nextSong();
-    jump = { entry, how, t0: Date.now(), wantPlay: true, request: reuse, song: next?.entry === entry ? next : null, cut: false };
+    jump = { entry, how, t0: Date.now(), since: Date.now(), wantPlay: true, request: reuse, song: next?.entry === entry ? next : null, cut: false };
     jump.prepared = Boolean(jump.song && jump.song.got > 0);
     if (how === 'skip') log('skip', { n: current?.n, position: current ? r1(audio.currentTime - current.start) : 0, prepared: jump.prepared });
   }
@@ -182,7 +193,7 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
     if (jump.song && !stream.songs.includes(jump.song)) Object.assign(jump, { song: null, cut: false });
     if (!jump.song) {
       if (!jump.request) {
-        if (mayAsk()) jump.request = request(jump.entry);
+        if (mayAsk()) Object.assign(jump, { request: request(jump.entry), since: Date.now() });
         return;
       }
       if (!jump.request.result || !stream.ready) return;

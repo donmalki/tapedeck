@@ -123,6 +123,21 @@ beforeEach(() => {
 
 afterEach(() => document.querySelector('.menu [data-cmd=logout]')?.click());
 
+test('the pet paints while a YouTube song is on its way, and not with Spotify', async () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(new Proxy({}, { get: () => () => {}, set: () => true }));
+  await start({ spotifyReady: false });
+  // Nothing is laid out here: rolled up is the one way it needs no measures.
+  win('main').classList.add('collapsed');
+  const thrown = () => win('main').querySelector('.junk').style.display !== 'none';
+  youtube().emit({ loading: 20, coming: song });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(win('main').querySelector('.beret').style.display).toBe('');
+  expect(thrown()).toBe(false);
+  await choose('spotify');
+  await vi.waitFor(() => expect(asleep()).toBe(true), 3000);
+  expect(win('main').querySelector('.beret').style.display).toBe('none');
+});
+
 describe('without a Spotify client ID', () => {
   const NOT_SET_UP = 'Spotify is not set up on this computer. YouTube works without it.';
 

@@ -56,6 +56,38 @@ describe('display', () => {
     expect(part('seek').disabled).toBe(true);
   });
 
+  test('a song on its way shows its title and no time, and keeps a place for its cover', () => {
+    const coming = { ...track, title: 'B' };
+    const blank = () => body.querySelector('.timeline').classList.contains('blank');
+    emit({ ...idle, loading: 63, coming });
+    expect(part('title').textContent).toBe('X, Y - B');
+    expect(body.textContent).not.toContain('63');
+    expect(blank()).toBe(true);
+    expect(body.querySelector('.timeline').hidden).toBe(false);
+    expect(body.querySelector('.logo').hidden).toBe(true);
+    expect(part('cover').hidden).toBe(false);
+    expect(part('cover').classList.contains('nail')).toBe(true);
+    expect(body.getAttribute('aria-busy')).toBe('true');
+    // The one before it plays on, and keeps its cover.
+    emit({ ...playing, loading: 5, coming });
+    expect(part('title').textContent).toBe('X, Y - B');
+    expect(part('cover').getAttribute('src')).toBe(track.imageUrl);
+    expect(part('cover').classList.contains('nail')).toBe(false);
+    emit({ ...playing, loading: null, coming: null });
+    expect(part('title').textContent).toBe('X, Y - A');
+    expect(blank()).toBe(false);
+    expect(body.getAttribute('aria-busy')).toBe('false');
+  });
+
+  test('a YouTube song without a cover shows the cassette', () => {
+    unmount();
+    unmount = mountMainWindow(body, controller, { youtube: true });
+    emit({ ...playing, track: { ...track, imageUrl: null } });
+    expect(part('cover').getAttribute('src')).toBe('/icon.svg');
+    emit(idle);
+    expect(part('cover').hidden).toBe(true);
+  });
+
   test('a playing track shows artist, title, time and position', () => {
     emit(playing);
     expect(part('title').textContent).toBe('X, Y - A');

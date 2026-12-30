@@ -261,6 +261,63 @@
   background: repeating-linear-gradient(to bottom, transparent 0 5px, var(--accent) 5px 7px);
 }
 
+/* Painting a cover: see painter.js. */
+.easel {
+  transform-origin: bottom center;
+  fill: none;
+  stroke: #8a5a2b;
+  stroke-width: 3;
+}
+
+.easel .ledge {
+  stroke: #b57a3d;
+  stroke-width: 4;
+}
+
+.nail {
+  width: 96px;
+  height: 96px;
+}
+
+.old,
+.junk,
+.art {
+  transform-origin: top left;
+}
+
+/* Both hang by the middle of their top edge. */
+.pet-stage canvas {
+  display: block;
+  border-radius: 4px;
+  transform-origin: 50% 0;
+}
+
+.art canvas,
+.junk canvas {
+  box-shadow: 0 0 0 1.5px #b57a3d;
+}
+
+.brush {
+  height: 2px;
+  background: #d9a566;
+  transform-origin: 0 50%;
+}
+
+.brush i {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 6px;
+  border-radius: 2px 4px 4px 2px;
+}
+
+/* The easel stands where the bars are, and the new cover shows once it is hung. */
+.easel-up .bars,
+.hanging .now img {
+  visibility: hidden;
+}
+
 @keyframes twinkle {
   to { opacity: 0.35; }
 }

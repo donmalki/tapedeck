@@ -1,7 +1,9 @@
 // The mascot that lives in the player's title bar. While music plays it takes
 // turns resting and doing things; with none it sleeps. It never looks at the
-// audio: it only knows whether something is playing.
+// audio: it only knows whether something is playing, and how far a YouTube song
+// on its way has loaded, whose cover it then paints (see painter.js).
 import { CAST, DEFAULT_MASCOT, PROP_COLORS, PROPS } from './cast.js';
+import { createPainter } from './painter.js';
 import { between, clamp, SCENES, SIZE } from './scenes.js';
 import { sprite } from './sprite.js';
 
@@ -22,7 +24,14 @@ const STAGE = `
   <div class="aura"></div>
   <div class="food"></div>
   <div class="ball"></div>
+  <div class="easel"><svg width="60" height="60" viewBox="0 0 60 60"><path d="M30 0L10 60M30 0l20 60M30 0v56"/><path class="ledge" d="M8 50h44"/></svg></div>
+  <div class="nail"></div>
+  <div class="old"></div>
+  <div class="junk"></div>
+  <div class="art"></div>
   <div class="pet"></div>
+  <div class="beret"><svg width="18" height="9" viewBox="0 0 12 6" shape-rendering="crispEdges"><path fill="#8f1626" d="M5 0h2v1H5zM1 4h10v1H1z"/><path fill="#d8283f" d="M3 1h7v1H3zM1 2h10v2H1z"/><path fill="#ff7486" d="M3 2h3v1H3z"/></svg></div>
+  <div class="brush"><i></i></div>
   <div class="lotus"></div>
   <div class="mic"></div>
   <div class="notes"><i>&#9834;</i><i>&#9835;</i><i>&#9834;</i></div>
@@ -31,15 +40,17 @@ const STAGE = `
   <div class="drops"></div>
   <div class="zzz">z<small>z</small></div>`;
 
-const NODES = ['sky', 'sun', 'shoot', 'ladder', 'lights', 'aura', 'food', 'ball', 'pet', 'lotus', 'mic', 'notes', 'pool', 'towel', 'drops', 'zzz'];
+const STUDIO = ['easel', 'nail', 'old', 'junk', 'art', 'beret', 'brush'];
+const NODES = ['sky', 'sun', 'shoot', 'ladder', 'lights', 'aura', 'food', 'ball', 'pet', 'lotus', 'mic', 'notes', 'pool', 'towel', 'drops', 'zzz', ...STUDIO];
 // Everything a scene may put out, and the next one must not find there.
-const SCENERY = ['sky', 'ladder', 'lights', 'aura', 'food', 'ball', 'lotus', 'mic', 'notes', 'pool', 'towel', 'zzz'];
+const SCENERY = ['sky', 'ladder', 'lights', 'aura', 'food', 'ball', 'lotus', 'mic', 'notes', 'pool', 'towel', 'zzz', ...STUDIO];
 
 export function createPet(windowEl, {
   root = document.documentElement,
   reducedMotion = false,
   frame = (fn) => requestAnimationFrame(fn),
   cancel = (id) => cancelAnimationFrame(id),
+  picture,
 } = {}) {
   const titleBar = windowEl.querySelector('.window-title');
   // Marks where the name ends: the mascot's ground starts there.
@@ -58,6 +69,7 @@ export function createPet(windowEl, {
   // The drawing of each pose, and the one on show.
   let poses = new Map();
   let posed = null;
+  let drawings = {};
   let action = 'idle';
   let playing = false;
   let finished = false;
@@ -83,6 +95,9 @@ export function createPet(windowEl, {
     min: () => box(lane).x + 8,
     max: () => windowEl.clientWidth - SIZE - 6,
     has: (name) => poses.has(name),
+    mascot: DEFAULT_MASCOT,
+    // The drawing on show, as rows of pixels.
+    rows: () => drawings[posed.dataset.pose],
     // A mascot without a pose takes the other one, or else just stands.
     pose(name, fallback = 'stand') {
       const next = poses.get(name) ?? poses.get(fallback) ?? poses.get('stand');
@@ -214,6 +229,12 @@ export function createPet(windowEl, {
   }
 
   function update(dt) {
+    if (painter.song) {
+      painter.update(dt);
+      moveDrops(dt);
+      if (!painter.song) painted();
+      return;
+    }
     s.t += dt;
     s.since += dt;
     if (action !== 'ride' && action !== 'bathe') s.y = s.floor();
@@ -228,6 +249,49 @@ export function createPet(windowEl, {
     const arrived = action === 'walk' && Math.abs(s.target - s.x) < 1;
     const timedOut = !['bathe', 'ride', 'perform'].includes(action) && s.t >= s.length;
     if (finished || arrived || timedOut) choose();
+  }
+
+  const painter = createPainter(s, { windowEl, clear, picture });
+
+  // Its painting is done, or given up: back to what the music asks for.
+  function painted() {
+    settle();
+    if (reducedMotion) {
+      if (playing) stand();
+      else doze();
+    } else if (playing) choose();
+    else {
+      halt();
+      doze();
+    }
+  }
+
+  // The song on its way, if any, how much of it has loaded, and the current one.
+  function setLoading(coming, percent, track) {
+    if (coming) {
+      if (coming.uri !== painter.song?.uri || painter.arrived) {
+        settleOnce();
+        painter.begin(coming);
+      }
+      painter.progress(percent / 100);
+      if (reducedMotion) painter.still(percent / 100);
+      else if (request === null) request = frame(loop);
+      return;
+    }
+    if (!painter.song) return;
+    const here = track?.uri === painter.song.uri;
+    if (here && painter.arrived) return;
+    // Nobody sees it, or the song it was for is over.
+    if (reducedMotion || document.hidden || painter.arrived) {
+      painter.stop();
+      painted();
+    } else if (here) painter.arrive();
+    else painter.cancel();
+  }
+
+  // It may not have been given a place yet.
+  function settleOnce() {
+    if (s.x === null) settle();
   }
 
   // With no music it dozes off wherever it is.
@@ -264,6 +328,8 @@ export function createPet(windowEl, {
   function setPlaying(on) {
     if (on === playing) return;
     playing = on;
+    // The painting goes on with or without music.
+    if (painter.song) return;
     halt();
     if (reducedMotion) {
       if (on) stand();
@@ -286,7 +352,9 @@ export function createPet(windowEl, {
   // Each skin has its own mascot.
   function dress() {
     const name = root.dataset.mascot;
-    const { poses: drawings, palette, food } = CAST[Object.hasOwn(CAST, name ?? '') ? name : DEFAULT_MASCOT];
+    s.mascot = Object.hasOwn(CAST, name ?? '') ? name : DEFAULT_MASCOT;
+    const { palette, food } = CAST[s.mascot];
+    drawings = CAST[s.mascot].poses;
     const colors = { ...palette, ...PROP_COLORS };
     const prop = (drawing, scale) => sprite({ x: PROPS[drawing] }, colors, scale);
     nodes.pet.innerHTML = sprite(drawings, palette, SIZE / 16);
@@ -298,7 +366,8 @@ export function createPet(windowEl, {
     nodes.towel.innerHTML = prop('towel', 1.6);
     nodes.lotus.innerHTML = prop('lotus', 2);
     nodes.mic.innerHTML = prop('mic', 1.4);
-    if (!playing) doze();
+    if (painter.song) s.pose('stand');
+    else if (!playing) doze();
     else if (reducedMotion) stand();
   }
 
@@ -313,6 +382,11 @@ export function createPet(windowEl, {
     start,
     update,
     setPlaying,
+    setLoading,
+    // How much of the cover is painted, from 0 to 1.
+    get painted() {
+      return painter.painted;
+    },
     destroy() {
       halt();
       observer.disconnect();

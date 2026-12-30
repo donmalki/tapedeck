@@ -45,6 +45,7 @@ describe('state and simple commands', () => {
   test('a subscriber gets the idle state at once', () => {
     expect(state).toEqual({
       active: false, paused: true, track: null, positionMs: 0, shuffle: false, repeat: 'off', volume: 0.5, error: null,
+      loading: null, coming: null,
     });
     expect(audio.volume).toBe(0.5);
   });
@@ -290,6 +291,69 @@ describe('the queue', () => {
     await run(25);
     expect(playing()).toBe('b');
     expect(state.paused).toBe(false);
+  });
+});
+
+describe('the percentage while a song is on its way', () => {
+  test('the first song: it rises, and goes when the song arrives', async () => {
+    api.delays.a = 6000;
+    await controller.playTracks({ tracks: tracks('a') });
+    await run(0.3);
+    expect(state).toMatchObject({ loading: null, coming: null });
+    await run(1);
+    const early = state.loading;
+    expect(early).toBeGreaterThan(0);
+    expect(state).toMatchObject({ track: null, coming: { id: 'a' } });
+    await run(3);
+    expect(state.loading).toBeGreaterThan(early);
+    await run(3);
+    expect(state).toMatchObject({ track: { id: 'a' }, loading: null, coming: null });
+  });
+
+  test('a change: the song before stays the current one', async () => {
+    api.delays.c = 5000;
+    await start('a');
+    await controller.playTracks({ tracks: tracks('c') });
+    await run(3);
+    expect(state).toMatchObject({ paused: false, track: { id: 'a' }, coming: { id: 'c' } });
+    expect(state.loading).toBeGreaterThan(0);
+  });
+
+  test('a prepared song never shows it, nor does preparing one', async () => {
+    const seen = new Set();
+    api.delays.b = 3000;
+    await start('a', 'b');
+    controller.subscribe((s) => seen.add(s.loading));
+    await run(10);
+    await controller.next();
+    await run(2);
+    expect(playing()).toBe('b');
+    expect([...seen]).toEqual([null]);
+  });
+
+  test('a skipped song: the count starts again for the next one', async () => {
+    api.broken.add('a');
+    api.delays.a = 6000;
+    api.delays.b = 6000;
+    await controller.playTracks({ tracks: tracks('a', 'b') });
+    await run(5.9);
+    const before = state.loading;
+    await run(1.3);
+    expect(state.coming.id).toBe('b');
+    expect(state.loading).toBeGreaterThan(0);
+    expect(state.loading).toBeLessThan(before);
+  });
+
+  test('only the message while the helper is away or YouTube is on hold', async () => {
+    api.down = true;
+    await start('a');
+    expect(state).toMatchObject({ error: DOWN, loading: null, coming: null });
+    api.down = false;
+    await run(8);
+    for (const id of ['b', 'c', 'd']) api.broken.add(id);
+    await controller.playTracks({ tracks: tracks('b', 'c', 'd') });
+    await run(5);
+    expect(state).toMatchObject({ error: NOT_ANSWERING, loading: null, coming: null });
   });
 });
 

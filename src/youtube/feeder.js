@@ -27,6 +27,10 @@ export function nextStep({ position, bufferedStart, bufferedEnd, songs, queueHas
   return { do: ended || last.end - position > END_LEAD ? 'nothing' : 'end' };
 }
 
+// How much of a song's wait to show as done. An estimate: YouTube does not tell how far it is.
+// Most songs take 3 to 7 s, some far longer, so it slows down and stays under 90.
+export const loadingPercent = (ms) => Math.floor(89.9 * (1 - Math.exp(-ms / 4000)));
+
 // A later piece failed: try again while there is audio ahead, at most MAX_FAILS times.
 export function afterFailure(fails, ahead) {
   return fails < MAX_FAILS && ahead > 0.5 ? 'retry' : 'cut';

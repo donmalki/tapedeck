@@ -36,6 +36,11 @@ const MARKUP = `
   </div>
 `;
 
+// For a YouTube song that comes without one: the cassette.
+const NO_COVER = '/icon.svg';
+// Without a source, browsers draw a border of their own.
+const EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
 const COMMANDS = {
   prev: 'prev',
   play: 'play',
@@ -176,14 +181,22 @@ export function mountMainWindow(body, controller, { panels = [], youtube = false
   seek.addEventListener('pointercancel', release);
 
   return controller.subscribe((state) => {
-    const { track } = state;
-    setText(title, track ? trackLabel(track) : 'Nothing playing');
+    const { track, coming } = state;
+    // A YouTube song on its way: its title, while the one before it plays on. How far
+    // it is, the mascot shows by painting its cover where the time goes.
+    const shown = coming ?? track;
+    setText(title, shown ? trackLabel(shown) : 'Nothing playing');
     setText(time, formatTime(state.positionMs));
-    logo.hidden = Boolean(track);
-    timeline.hidden = !track;
+    logo.hidden = Boolean(shown);
+    timeline.hidden = !shown;
+    timeline.classList.toggle('blank', Boolean(coming));
+    body.setAttribute('aria-busy', Boolean(coming));
     spectrum.classList.toggle('playing', Boolean(track) && !state.paused);
-    pointLink(open, track?.url);
-    const image = track?.imageUrl;
+    pointLink(open, shown?.url);
+    // Before the first cover, the place where it will hang.
+    const place = !track && Boolean(coming);
+    const image = place ? EMPTY : track && (track.imageUrl ?? (youtube ? NO_COVER : null));
+    cover.classList.toggle('nail', place);
     cover.hidden = !image;
     // Only when it changes, or every position tick would reload it.
     if (!image) cover.removeAttribute('src');
