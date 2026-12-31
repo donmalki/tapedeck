@@ -64,6 +64,15 @@ describe.each(Object.keys(CAST))('%s', (name) => {
   });
 });
 
+test('the Matrix cat never takes its glasses off, and their shine goes out when it sleeps', () => {
+  const { poses } = CAST.neocat;
+  for (const pose of ['stand', 'walk', 'dance', 'eat', 'sleep', 'look_left', 'look_right', 'look_up', 'look_down']) {
+    expect(poses[pose].join('').match(/g/g)?.length, pose).toBeGreaterThanOrEqual(16);
+  }
+  expect(poses.stand.join('')).toContain('w');
+  expect(poses.sleep.join('')).not.toContain('w');
+});
+
 // The outline is what tells the shape apart from the title bar behind it.
 describe('every mascot can be seen on its skin', () => {
   test.each(skins)('%s', (skin) => {

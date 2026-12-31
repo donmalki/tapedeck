@@ -138,8 +138,8 @@ stars, meditating, sleeping) and doing things (walking, a stage number, eating,
 dancing, playing with a ball, bathing, climbing down to the bars). With no music
 it sleeps. With the system set to reduce motion it just stands there.
 
-It does not follow the beat: the app never reads the audio. It only knows
-whether something is playing, like the bars.
+It does not follow the beat: it only knows whether something is playing. The
+exception is YouTube's wave: while that shows, it takes out a surfboard and rides it.
 
 A skin picks one with `"mascot": "<name>"` in its `skin.json`; without it, the
 frog. The names are those of `CAST` in `src/mascot/cast.js`, where the drawings
@@ -171,7 +171,7 @@ The library and the queue dock in a stack under the player; the buttons beside t
 
 In the installed app the browser window moves with the player and is fitted to what is in it.
 
-The bars beside the time are decoration: they do not read or analyze the audio.
+With YouTube, the bars beside the time follow the music; click them to see its wave. With Spotify they are decoration: they do not read or analyze the audio.
 
 ## Attribution
 

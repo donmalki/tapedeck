@@ -288,10 +288,11 @@ export const SCENES = {
 
   // Takes out a ladder, climbs down to the bars, rides them, and climbs back.
   ride(s, dt) {
-    const foot = { x: s.box(s.bars.at(-1)).r + 4, y: s.box(s.bars[0].parentElement).y - SIZE };
+    // Over the last bars: beside them is the link.
+    const foot = { x: s.box(s.bars.at(-1)).r - SIZE, y: s.box(s.bars[0].parentElement).y - SIZE };
     const head = { x: foot.x, y: s.floor() };
     const top = s.title().b - 2;
-    const [first, second] = [s.bars.length - 2, Math.floor(s.bars.length / 2) + 1];
+    const [first, second] = [s.bars.length - 6, Math.floor(s.bars.length / 2) - 1];
     const climb = (a, b, k) => {
       s.x = b.x;
       // One rung at a time.
@@ -348,5 +349,88 @@ export const SCENES = {
       s.nodes.ladder.style.height = `${(foot.y + SIZE - top) * reach}px`;
     }
     if (s.phase === 'stow' && reach === 0) s.done();
+  },
+
+  // Only while the wave of the music shows: takes out a surfboard, drops in, rides
+  // the wave with a full turn halfway, and jumps back up.
+  surf(s, dt) {
+    const sea = s.box(s.bars[0].parentElement);
+    const width = sea.r - sea.x;
+    const start = { x: sea.r - SIZE - 6, y: s.floor() };
+    // On the wave, feet on the board, when it is in the middle of the pet.
+    const riding = (x) => sea.y + s.waveAt(x + SIZE / 2 - sea.x) - SIZE - 1;
+    // From one side to the other and back, always starting on the right.
+    const across = (t) => sea.x + 4 + ((width - SIZE - 8) * (1 + Math.cos(t * 1.1))) / 2;
+    const { board } = s.nodes;
+    let tilt = 0;
+    let size = 1;
+
+    if (!s.waving() && ['drop', 'surf'].includes(s.phase)) s.enter('back');
+    if (s.phase === 'fetch') {
+      walking(s);
+      if (s.go(clamp(start.x, s.min(), s.max()), 60, dt)) s.enter('board');
+      return {};
+    }
+    if (s.phase === 'board' || s.phase === 'stow') {
+      // Stands it up at its side.
+      const out = s.phase === 'board';
+      size = out ? Math.min(1, s.since / 0.4) : Math.max(0, 1 - s.since / 0.4);
+      s.pose(out ? 'look_right' : 'stand');
+      s.face = 1;
+      s.place(board, s.x + 14, s.y + SIZE / 2 - 2, `rotate(90deg) scale(${size})`);
+      if (out && s.since > 1) s.enter('drop');
+      if (!out && size === 0) s.done();
+      return {};
+    }
+    if (s.phase === 'drop') {
+      const k = Math.min(1, s.since / 0.7);
+      s.pose('dance');
+      s.hop(s.from, { x: across(0), y: riding(across(0)) }, k, 12);
+      if (k === 1) {
+        s.splash(s.x + SIZE / 2, s.y + SIZE, 14, 50);
+        s.lean = 0;
+        s.enter('surf');
+      }
+    } else if (s.phase === 'surf') {
+      const x = across(s.since);
+      s.face = Math.sin(s.since * 1.1) > 0 ? 1 : -1;
+      s.x = x;
+      // The line shakes: the board follows it as something with weight would.
+      const ease = 1 - Math.exp(-dt * 9);
+      s.y += (riding(x) - s.y) * ease;
+      const slope = s.waveAt(x + SIZE - sea.x) - s.waveAt(x - sea.x);
+      s.lean += (clamp(Math.atan2(slope, SIZE) * 57, -28, 28) - s.lean) * ease;
+      tilt = s.lean;
+      const turn = (s.since - 5) / 0.8;
+      if (turn > 0 && turn < 1) {
+        s.pose('dance');
+        s.lift = Math.sin(turn * Math.PI) * 18;
+        tilt += turn * 360;
+        s.landed = false;
+      } else {
+        s.beat(0.45, 'stand', 'dance');
+        s.lift = 0;
+        if (turn >= 1 && !s.landed) {
+          s.landed = true;
+          s.splash(s.x + SIZE / 2, s.y + SIZE, 16, 60, CONFETTI);
+        }
+      }
+      // Spray off the back of the board.
+      if (Math.random() < dt * 14 && !s.lift) s.splash(s.x + SIZE / 2 + s.face * 10, s.y + SIZE, 1, 22);
+      if (s.since > 11.4) s.enter('back');
+    } else {
+      const k = Math.min(1, s.since / 0.7);
+      s.lift = 0;
+      s.pose('dance');
+      s.hop(s.from, { x: clamp(start.x, s.min(), s.max()), y: s.floor() }, k, 12);
+      if (k === 1) s.enter('stow');
+    }
+    const lift = s.phase === 'surf' ? s.lift : 0;
+    // Under its feet, whichever way up it is.
+    const angle = tilt / 57.3;
+    const reach = SIZE / 2 + 1;
+    s.place(board, s.x + SIZE / 2 - 15 - Math.sin(angle) * reach, s.y - lift + SIZE / 2 - 2.5 + Math.cos(angle) * reach, `rotate(${tilt}deg)`);
+    // The drawing is mirrored before it is turned.
+    return { lift, tilt: tilt * s.face };
   },
 };

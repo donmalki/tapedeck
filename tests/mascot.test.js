@@ -111,6 +111,49 @@ describe('what it does', () => {
   });
 });
 
+describe('on the wave of the music', () => {
+  const wave = (on) => $('.bars').classList.toggle('wave', on);
+
+  test('it goes surfing as soon as the wave shows, and comes back', () => {
+    pet.setPlaying(true);
+    run(1);
+    expect(visible('.board')).toBe(false);
+    wave(true);
+    run(0.1);
+    expect(pet.action).toBe('surf');
+    let boards = 0;
+    for (let i = 0; i < 800 && pet.action === 'surf'; i++) {
+      pet.update(0.05);
+      expect(shown()).toHaveLength(1);
+      expect($('.pet').style.transform).not.toContain('NaN');
+      boards += visible('.board');
+    }
+    expect(boards).toBeGreaterThan(200);
+    expect(pet.action).not.toBe('surf');
+    expect(visible('.board')).toBe(false);
+  });
+
+  test('it surfs where it would have climbed down to the bars', () => {
+    pet.setPlaying(true);
+    pet.start('ride');
+    expect(pet.action).toBe('ride');
+    wave(true);
+    pet.start('ride');
+    expect(pet.action).toBe('surf');
+  });
+
+  test('when the bars come back it leaves the water', () => {
+    pet.setPlaying(true);
+    wave(true);
+    pet.start('ride');
+    run(8);
+    expect(pet.action).toBe('surf');
+    wave(false);
+    run(3);
+    expect(pet.action).not.toBe('surf');
+  });
+});
+
 test('with no bars to climb down to, it does something else', () => {
   pet.destroy();
   build({ bars: false });

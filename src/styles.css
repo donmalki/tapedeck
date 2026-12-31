@@ -343,6 +343,9 @@ button[aria-pressed='true'] {
 /* Decoration: see src/ui/bars.js. Cut into segments, like an old level meter. */
 .bars {
   display: flex;
+  /* From the time to where the title ends. */
+  flex: 1;
+  min-width: 0;
   align-items: flex-end;
   gap: 2px;
   height: 28px;
@@ -350,7 +353,7 @@ button[aria-pressed='true'] {
 }
 
 .bars span {
-  width: 5px;
+  flex: 1;
   height: 100%;
   background: repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 4px);
   transform-origin: bottom;
@@ -360,6 +363,40 @@ button[aria-pressed='true'] {
 
 .bars.playing span {
   animation-play-state: running;
+}
+
+/* YouTube only: following the music. See src/ui/visualizer.js. */
+.timeline .view {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  opacity: 1;
+}
+
+.bars.live {
+  position: relative;
+}
+
+.bars.live span {
+  animation: none;
+}
+
+.bars.wave span {
+  visibility: hidden;
+}
+
+.bars canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bars:not(.wave) canvas {
+  display: none;
 }
 
 @keyframes bar {

@@ -2,6 +2,7 @@
 import { FAILED_RETRY_MS, HELPER_RETRY_MS, REPLACE_LEAD, SONG_FAILS, loadingPercent, songAt } from './feeder.js';
 import { createMonitor } from './monitor.js';
 import { createQueue } from './queue.js';
+import { createSound } from './sound.js';
 import { createStream } from './stream.js';
 
 const TICK_MS = 500;
@@ -536,6 +537,7 @@ export function createYouTubeController({ api, audio, MediaSource, volume = 1, m
       return () => subscribers.delete(subscriber);
     },
     ...commands,
+    sound: createSound(audio),
     // What plays, or null, and everything that follows it.
     upcoming() {
       const { entries } = queue;

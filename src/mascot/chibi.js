@@ -15,9 +15,13 @@ const UP = [[0, 5, 'o'], [1, 5, 'o'], [0, 6, 'a'], [1, 6, 'f'], [1, 7, 'o'], [1,
   [12, 11, 'o'], [13, 12, 'o'], [13, 13, 'a']];
 const TAIL = [[12, 13, 'o'], [13, 13, 'o'], [14, 12, 'o'], [14, 11, 'o'], [14, 10, 'a']];
 
+// Dark glasses in place of the eyes. Their shine goes out when these are shut.
+const LENSES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].flatMap((x) => (x === 7 || x === 8 ? [[x, 6, 'g']] : [[x, 6, 'g'], [x, 7, 'g']]));
+const SHINE = [[4, 6, 'w'], [10, 6, 'w']];
+
 // The face is drawn on top of the head, at (dx, dy) from where it usually is.
 function face(spec, eyes, mouth, dx = 0, dy = 0) {
-  const { eyeY = 6, eyeX = 4, eye = 'e', shine = 'w', lid = 'o', lips: line = 'o', blush = 'p', beak } = spec;
+  const { eyeY = 6, eyeX = 4, eye = 'e', shine = 'w', lid = 'o', lips: line = 'o', blush = 'p', beak, glasses } = spec;
   const eyeAt = (x) => {
     if (eyes === 'open') return [[x, eyeY, eye], [x + 1, eyeY, eye], [x, eyeY + 1, shine], [x + 1, eyeY + 1, eye]];
     if (eyes === 'happy') return [[x, eyeY + 1, lid], [x + 1, eyeY, lid], [x + 2, eyeY + 1, lid]];
@@ -29,7 +33,10 @@ function face(spec, eyes, mouth, dx = 0, dy = 0) {
   if (beak) lips = wide ? [...open, [7, 9, beak], [8, 9, beak]] : [6, 7, 8, 9].map((x) => [x, 7, beak]).concat([[7, 8, beak], [8, 8, beak]]);
   else lips = wide ? [...open, [7, 9, line], [8, 9, line]] : open;
   const cheeks = blush ? [[eyeX - 1, eyeY + 2, blush], [16 - eyeX, eyeY + 2, blush]] : [];
-  return [...eyeAt(eyeX), ...eyeAt(14 - eyeX), ...lips, ...cheeks].map(([x, y, key]) => [x + dx, y + dy, key]);
+  const move = (pixels, by) => pixels.map(([x, y, key]) => [x + by, y + dy, key]);
+  // Glasses sit on the head, and move only as far as it does.
+  if (glasses) return [...move([...lips, ...cheeks], dx), ...move(eyes === 'shut' ? LENSES : [...LENSES, ...SHINE], dx / 2)];
+  return move([...eyeAt(eyeX), ...eyeAt(14 - eyeX), ...lips, ...cheeks], dx);
 }
 
 export function chibi(spec) {

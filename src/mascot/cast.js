@@ -29,11 +29,23 @@ export const PROP_COLORS = {
 
 const mascot = (spec, palette, food) => ({ poses: chibi(spec), palette, food });
 
-const robotCat = {
-  head: ['........', '..o.....', '..oo....', '..ofo...', '..offooo', '..offfff', '..offfff', '..offfff', '..offfff', '...ooooo'],
-  shine: 'w',
-  emblem: [[7, 11, 'a'], [8, 11, 'a']],
-  tail: [[13, 13, 'o'], [14, 12, 'o'], [15, 11, 'a'], [15, 10, 'a']],
+// The one: green all over, with dark glasses and a long black coat. The coat is
+// pure black, so its skin needs a display that is not.
+const neoCat = {
+  head: ['........', '..f.....', '..ff....', '..fof...', '..foffff', '..ffffff', '..ffffff', '..ffffff', '..ffffff', '...fffff'],
+  glasses: true,
+  blush: null,
+  torso: ['..kkkklf', '..kkkklk', '..kkkklk', '..kkkklk'],
+  legs: {
+    stand: ['.kkkkkk..kkkkkk.', '.kkk.ff..ff.kkk.'],
+    kick: ['kkkkkk.ff.kkkkkk', 'kkk..ff...kkk.kk'],
+    step: ['.kkkkkk..ffkkkk.', '.kkk.ff....kkkk.'],
+    sit: ['.kkkkkkllkkkkkk.', 'kkkkkkkkkkkkkkkk'],
+  },
+  arms: both([[1, 11, 'k'], [1, 12, 'k'], [1, 13, 'f'], [3, 11, 'l'], [3, 12, 'l']]),
+  raised: [[0, 5, 'f'], [0, 6, 'f'], [1, 6, 'k'], [0, 7, 'k'], [1, 7, 'k'], [1, 8, 'k'], [1, 9, 'k'], [2, 9, 'k'],
+    [14, 10, 'k'], [14, 11, 'k'], [15, 11, 'k'], [15, 12, 'f']],
+  tail: [[14, 12, 'f'], [15, 11, 'f'], [15, 10, 'f'], [15, 9, 'a']],
 };
 
 const frog = {
@@ -173,7 +185,7 @@ export const CAST = {
   frog: mascot(frog, { o: '#1f5c2e', f: '#7ed957', a: '#f4e04d', e: '#10240f', w: '#eaffd8', p: '#ff8fb0' }, 'bug'),
   fox: mascot(fox, { o: '#7a3410', f: '#ff9436', a: '#ffd9a8', w: '#fff3e0', p: '#ff6f61' }, 'fruit'),
   penguin: mascot(penguin, { o: '#3fdcff', f: '#1c2b52', a: '#ffb627', e: '#0a1020', w: '#f2f7ff', b: '#ffb627', p: '#ff8fb0' }, 'fish'),
-  robotcat: mascot(robotCat, { o: '#00ff66', f: '#0b3a1c', a: '#ff2bd6', e: '#9dffbc', w: '#ffffff', p: '#ff2bd6' }, 'battery'),
+  neocat: mascot(neoCat, { o: '#1cae52', f: '#35ea78', a: '#9dffbc', k: '#000000', l: '#46554b', g: '#000000', w: '#e8fff0' }, 'battery'),
   android: mascot(android, { o: '#3522c4', f: '#dfe6fb', a: '#27b6d6', e: '#1b2140', w: '#ffffff', p: '#ff7bb0' }, 'battery'),
   duck: mascot(duck, { o: '#5a4a1d', f: '#ffdf5e', a: '#f08a24', b: '#f08a24', w: '#ffffff', e: '#2b2108', p: '#ff8fa8' }, 'bread'),
   golem: mascot(golem, { o: '#111111', f: '#b9b9b0', g: '#8d8d85', a: '#a8000f', w: '#ffffff', e: '#a8000f' }, 'bread'),

@@ -20,6 +20,7 @@ const LOGGED_OUT = 'Open the menu to log in.';
 const NOT_SET_UP = 'Spotify is not set up on this computer. YouTube works without it.';
 const VOLUME_KEY = 'tapedeck.volume';
 const SOURCE_KEY = 'tapedeck.source';
+const VIEW_KEY = 'tapedeck.view';
 const SOURCES = [['spotify', 'Spotify'], ['youtube', 'YouTube']];
 // How often the YouTube queue is looked at, for changes nothing else tells of.
 const QUEUE_POLL_MS = 500;
@@ -293,7 +294,12 @@ export function createApp({ session, storage, fetch, loadSdk, createYouTube, ski
     side.queued = mountQueueWindow(side.queue, {
       api: controller, controller, active: queue.isVisible(), delay: 0, poll: QUEUE_POLL_MS,
     });
-    mountMainWindow(side.player, controller, { panels: panels(), youtube: true });
+    mountMainWindow(side.player, controller, {
+      panels: panels(),
+      youtube: true,
+      wave: storage.getItem(VIEW_KEY) === 'wave',
+      onWave: (on) => remember(VIEW_KEY, on ? 'wave' : 'bars'),
+    });
     watch(side, controller);
   }
 

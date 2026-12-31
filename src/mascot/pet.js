@@ -6,10 +6,12 @@ import { CAST, DEFAULT_MASCOT, PROP_COLORS, PROPS } from './cast.js';
 import { createPainter } from './painter.js';
 import { between, clamp, SCENES, SIZE } from './scenes.js';
 import { sprite } from './sprite.js';
+import { waveAt } from '../ui/visualizer.js';
 
 // Rest and activity take turns. Within each, every scene comes up once before
 // any comes up again.
 export const REST = ['idle', 'sunset', 'sunrise', 'stars', 'meditate', 'sleep'];
+// On the wave of the music it surfs instead of riding the bars.
 export const ACTIVE = ['walk', 'perform', 'eat', 'dance', 'play', 'bathe', 'ride'];
 // In seconds. The scenes not listed end when they are through.
 export const LASTS = { idle: 16, sunset: 20, sunrise: 20, stars: 19, meditate: 18, sleep: 18, walk: 8, eat: 7, dance: 6, play: 9 };
@@ -20,6 +22,7 @@ const STAGE = `
     <svg class="birds" width="30" height="10" viewBox="0 0 30 10"><path d="M1 5q3-4 6 0q3-4 6 0M17 8q2.5-3.5 5 0q2.5-3.5 5 0"/></svg>
   </div>
   <div class="ladder"></div>
+  <div class="board"><svg width="30" height="5" viewBox="0 0 30 5" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h22v1h2v1h2v1h-2v1h-2v1H4V4H2V3H0V2h2V1h2z"/><path fill="var(--display)" d="M7 2h16v1H7z"/></svg></div>
   <div class="lights"><i class="beam left"></i><i class="beam right"></i></div>
   <div class="aura"></div>
   <div class="food"></div>
@@ -41,9 +44,9 @@ const STAGE = `
   <div class="zzz">z<small>z</small></div>`;
 
 const STUDIO = ['easel', 'nail', 'old', 'junk', 'art', 'beret', 'brush'];
-const NODES = ['sky', 'sun', 'shoot', 'ladder', 'lights', 'aura', 'food', 'ball', 'pet', 'lotus', 'mic', 'notes', 'pool', 'towel', 'drops', 'zzz', ...STUDIO];
+const NODES = ['sky', 'sun', 'shoot', 'ladder', 'board', 'lights', 'aura', 'food', 'ball', 'pet', 'lotus', 'mic', 'notes', 'pool', 'towel', 'drops', 'zzz', ...STUDIO];
 // Everything a scene may put out, and the next one must not find there.
-const SCENERY = ['sky', 'ladder', 'lights', 'aura', 'food', 'ball', 'lotus', 'mic', 'notes', 'pool', 'towel', 'zzz', ...STUDIO];
+const SCENERY = ['sky', 'ladder', 'board', 'lights', 'aura', 'food', 'ball', 'lotus', 'mic', 'notes', 'pool', 'towel', 'zzz', ...STUDIO];
 
 export function createPet(windowEl, {
   root = document.documentElement,
@@ -74,6 +77,8 @@ export function createPet(windowEl, {
   let playing = false;
   let finished = false;
   let drops = [];
+  // Whether the wave was showing the last time it was looked at.
+  let wasWaving = false;
   let request = null;
   let last = null;
 
@@ -88,13 +93,15 @@ export function createPet(windowEl, {
 
   const s = {
     nodes, box, t: 0, since: 0, length: 0, phase: '', from: null, x: null, y: 0, face: 1, target: 0,
-    gaze: 'stand', gazeLeft: 0, ball: { x: 0, speed: 0, up: 0 }, poolX: 0, bar: 0, bars: [],
+    gaze: 'stand', gazeLeft: 0, ball: { x: 0, speed: 0, up: 0 }, poolX: 0, bar: 0, bars: [], lean: 0, lift: 0, landed: true,
     title: () => box(titleBar),
     width: () => windowEl.clientWidth,
     floor: () => box(titleBar).b - SIZE,
     min: () => box(lane).x + 8,
     max: () => windowEl.clientWidth - SIZE - 6,
     has: (name) => poses.has(name),
+    waving: () => Boolean(barsOnShow()?.classList.contains('wave')),
+    waveAt: (x) => waveAt(s.bars[0].parentElement, x),
     mascot: DEFAULT_MASCOT,
     // The drawing on show, as rows of pixels.
     rows: () => drawings[posed.dataset.pose],
@@ -174,11 +181,15 @@ export function createPet(windowEl, {
   }
 
   // The bars are part of the player, which is there only once connected, and
-  // they are out of sight with no track or with the window rolled up.
+  // they are out of sight with no track or with the window rolled up. Each source
+  // has its own, and one at most is on show.
+  function barsOnShow() {
+    return [...windowEl.querySelectorAll('.bars')].find((row) => box(row).r > box(row).x);
+  }
+
   function findBars() {
-    s.bars = [...windowEl.querySelectorAll('.bars span')];
-    const row = s.bars[0]?.parentElement;
-    return Boolean(row) && box(row).r > box(row).x;
+    s.bars = [...barsOnShow()?.querySelectorAll('span') ?? []];
+    return s.bars.length > 0;
   }
 
   // A place to stand, for when it is new or the window has changed.
@@ -187,8 +198,9 @@ export function createPet(windowEl, {
     s.y = s.floor();
   }
 
-  function start(next) {
-    if (next === 'ride' && !findBars()) {
+  function start(asked) {
+    const next = asked === 'ride' && s.waving() ? 'surf' : asked;
+    if (['ride', 'surf'].includes(next) && !findBars()) {
       choose(['ride']);
       return;
     }
@@ -198,7 +210,8 @@ export function createPet(windowEl, {
     s.length = (LASTS[next] ?? 60) * between(0.9, 1.15);
     clear();
     settle();
-    s.enter(next === 'ride' ? 'fetch' : 'go');
+    s.enter(['ride', 'surf'].includes(next) ? 'fetch' : 'go');
+    Object.assign(s, { lean: 0, lift: 0, landed: true });
     const [min, max] = [s.min(), s.max()];
     if (next === 'walk') {
       do s.target = between(min, max); while (Math.abs(s.target - s.x) < 60 && max - min > 130);
@@ -237,9 +250,13 @@ export function createPet(windowEl, {
     }
     s.t += dt;
     s.since += dt;
-    if (action !== 'ride' && action !== 'bathe') s.y = s.floor();
+    // The wave has just been put on: straight to the beach.
+    const waving = s.waving();
+    if (waving && !wasWaving && action !== 'surf' && findBars()) start('surf');
+    wasWaving = waving;
+    if (!['ride', 'surf', 'bathe'].includes(action)) s.y = s.floor();
     // The window was rolled up, or the track went, in the middle of the ride.
-    if (action === 'ride' && !findBars()) {
+    if (['ride', 'surf'].includes(action) && !findBars()) {
       choose(['ride']);
       return;
     }
@@ -247,7 +264,7 @@ export function createPet(windowEl, {
     moveDrops(dt);
     draw(lift, tilt);
     const arrived = action === 'walk' && Math.abs(s.target - s.x) < 1;
-    const timedOut = !['bathe', 'ride', 'perform'].includes(action) && s.t >= s.length;
+    const timedOut = !['bathe', 'ride', 'surf', 'perform'].includes(action) && s.t >= s.length;
     if (finished || arrived || timedOut) choose();
   }
 

@@ -252,6 +252,14 @@
 }
 
 /* Faint, since it is the color of the words it passes behind. */
+/* As long as the wave is a wave: see surf in scenes.js. */
+.board {
+  width: 30px;
+  height: 5px;
+  /* Its color is the wave's: a rim of the background keeps them apart. */
+  filter: drop-shadow(0 1px var(--display)) drop-shadow(0 -1px var(--display));
+}
+
 .ladder {
   box-sizing: border-box;
   opacity: 0.55;

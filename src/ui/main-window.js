@@ -2,6 +2,7 @@ import { externalLink, pointLink } from '../spotify/links.js';
 import { bars } from './bars.js';
 import { icon } from './icons.js';
 import { banner } from './logo.js';
+import { visualize } from './visualizer.js';
 
 // Static markup only: anything that comes from Spotify is set with textContent.
 const MARKUP = `
@@ -137,8 +138,9 @@ function mountVolume(body, controller) {
 
 // Fills a window body and keeps it in step with the controller. Returns the
 // function that stops the updates. panels are the windows it can show and hide.
-// With youtube there is no shuffle or repeat, and the link names YouTube as the source.
-export function mountMainWindow(body, controller, { panels = [], youtube = false } = {}) {
+// wave says whether to show the wave of the sound instead of its bars, and
+// onWave hears of a change. With youtube there is no shuffle or repeat, and the link names YouTube as the source.
+export function mountMainWindow(body, controller, { panels = [], youtube = false, wave, onWave } = {}) {
   body.classList.add('main-window');
   body.innerHTML = MARKUP;
   if (youtube) {
@@ -171,7 +173,8 @@ export function mountMainWindow(body, controller, { panels = [], youtube = false
   body.querySelector('.readout').prepend(logo);
   const timeline = body.querySelector('.timeline');
   const spectrum = bars();
-  timeline.append(spectrum);
+  const view = controller.sound && visualize(spectrum, controller.sound, { wave, onChange: onWave });
+  timeline.append(view ? view.button : spectrum);
 
   // While the thumb is held, position updates must leave it alone.
   let seeking = false;
@@ -197,6 +200,7 @@ export function mountMainWindow(body, controller, { panels = [], youtube = false
     timeline.classList.toggle('blank', Boolean(coming));
     body.setAttribute('aria-busy', Boolean(coming));
     spectrum.classList.toggle('playing', Boolean(track) && !state.paused);
+    view?.setPlaying(Boolean(track) && !state.paused);
     pointLink(open, shown?.url);
     // Before the first cover, the place where it will hang.
     const place = !track && Boolean(coming);
