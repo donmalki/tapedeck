@@ -173,12 +173,14 @@ In the installed app the browser window moves with the player and is fitted to w
 
 The bars beside the time are decoration: they do not read or analyze the audio.
 
-## Spotify attribution
+## Attribution
 
-Music, cover art and titles come from Spotify, and each links back to it. The logo in `public/spotify/` is Spotify's trademark, taken unchanged from their [design guidelines](https://developer.spotify.com/documentation/design) and used only to say where the content comes from. Tapedeck is not made or endorsed by Spotify.
+Music, cover art and titles come from Spotify or YouTube, and each links back to its source. The logo in `public/spotify/` is Spotify's trademark, taken unchanged from their [design guidelines](https://developer.spotify.com/documentation/design) and used only to say where the content comes from. Tapedeck is not made or endorsed by Spotify or YouTube.
+
+The lettering of the app's name and of the YouTube link is [Sixtyfour](https://github.com/jenskutilek/homecomputer-fonts), by The Sixtyfour Project Authors, under the [SIL Open Font License 1.1](public/fonts/sixtyfour-OFL.txt).
 
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE.md): use, change and share Tapedeck for any
 noncommercial purpose, and keep the license with every copy. It does not cover
-Spotify's logo, nor the packages Tapedeck installs, which have their own licenses.
+Spotify's logo, the Sixtyfour font, nor the packages Tapedeck installs, which have their own licenses.

@@ -137,13 +137,13 @@ function mountVolume(body, controller) {
 
 // Fills a window body and keeps it in step with the controller. Returns the
 // function that stops the updates. panels are the windows it can show and hide.
-// With youtube there is no shuffle or repeat, and YouTube is named as the source.
+// With youtube there is no shuffle or repeat, and the link names YouTube as the source.
 export function mountMainWindow(body, controller, { panels = [], youtube = false } = {}) {
   body.classList.add('main-window');
   body.innerHTML = MARKUP;
   if (youtube) {
     for (const cmd of ['shuffle', 'repeat']) body.querySelector(`[data-cmd=${cmd}]`).remove();
-    body.querySelector('.spotify-mark').replaceWith('YouTube');
+    body.querySelector('.spotify-mark').remove();
   }
   const part = (name) => body.querySelector(`[data-part=${name}]`);
   const [title, time, seek] = ['title', 'time', 'seek'].map(part);
@@ -160,7 +160,12 @@ export function mountMainWindow(body, controller, { panels = [], youtube = false
   const cover = part('cover');
   const open = externalLink();
   open.dataset.part = 'open';
-  open.textContent = youtube ? 'OPEN YOUTUBE' : 'OPEN SPOTIFY';
+  if (youtube) {
+    open.classList.add('retro', 'view-in');
+    open.innerHTML = '<small>View in</small> <span>YouTube</span>';
+  } else {
+    open.textContent = 'OPEN SPOTIFY';
+  }
   body.querySelector('.brand').append(open);
   const logo = banner();
   body.querySelector('.readout').prepend(logo);

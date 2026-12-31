@@ -5,7 +5,7 @@ import { createApi } from './spotify/api.js';
 import { createDock } from './ui/dock.js';
 import { mountMainWindow, setText } from './ui/main-window.js';
 import { mountLibraryWindow } from './ui/library-window.js';
-import { banner, mark } from './ui/logo.js';
+import { banner, mark, wordmark } from './ui/logo.js';
 import { mountMenu } from './ui/menu.js';
 import { mountQueueWindow } from './ui/queue-window.js';
 import { note } from './ui/track-list.js';
@@ -359,7 +359,7 @@ export function createApp({ session, storage, fetch, loadSdk, createYouTube, ski
     else if ((storage.getItem(SOURCE_KEY) ?? (spotifyReady ? 'spotify' : 'youtube')) === 'youtube') source = 'youtube';
     main = open({ id: 'main', title: 'Tapedeck' });
     const titleBar = main.el.querySelector('.window-title');
-    titleBar.prepend(mark());
+    titleBar.replaceChildren(mark(), wordmark());
     menu = mountMenu(titleBar, {
       skins,
       onLogin: () => {

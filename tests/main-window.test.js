@@ -297,11 +297,10 @@ describe('readout', () => {
     expect(body.querySelector('.display [data-part=open]')).not.toBeNull();
   });
 
-  test('with nothing playing it shows the logo in characters, and no time', () => {
+  test('with nothing playing it shows the name of the app, and no time', () => {
     expect(logo().hidden).toBe(false);
-    expect(logo().getAttribute('aria-label')).toBe('Tapedeck');
-    expect(logo().getAttribute('role')).toBe('img');
-    expect(logo().textContent.split('\n')).toHaveLength(2);
+    expect(logo().textContent).toBe('Tapedeck');
+    expect(logo().classList.contains('retro')).toBe(true);
     expect(timeline().hidden).toBe(true);
     emit(playing);
     expect(logo().hidden).toBe(true);

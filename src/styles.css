@@ -1,5 +1,12 @@
 /* Skins override these six properties, and may set --titlebar-image,
-   --background-image and --panel-image. Only system fonts: none are downloaded. */
+   --background-image and --panel-image. Text uses system fonts; only the names
+   drawn with .retro use a font of ours, kept in public/fonts. */
+@font-face {
+  font-family: Sixtyfour;
+  src: url('/fonts/sixtyfour.woff2') format('woff2');
+  font-display: block;
+}
+
 :root {
   --bg: #16181a;       /* page behind the windows */
   --panel: #2b2f33;    /* window face and buttons */
@@ -284,11 +291,47 @@ button[aria-pressed='true'] {
   font-size: 0.85em;
 }
 
+.retro {
+  font-family: Sixtyfour, Consolas, 'Courier New', monospace;
+  font-weight: normal;
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .logo {
   margin: 0 0 4px;
   overflow: hidden;
   color: var(--accent);
-  font: 14px/1.1 Consolas, 'Courier New', monospace;
+  font-size: 32px;
+  text-align: center;
+}
+
+.wordmark {
+  font-size: 12px;
+}
+
+/* The whole of it is one link. */
+.view-in:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px;
+  text-decoration: none;
+}
+
+.view-in small {
+  font-size: 8px;
+}
+
+.view-in span {
+  font-size: 16px;
+}
+
+.view-in:is(:hover, :focus-visible) {
+  background: var(--accent);
+  color: var(--display);
 }
 
 .logo-mark {

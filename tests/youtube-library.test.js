@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { mountQueueWindow } from '../src/ui/queue-window.js';
 import { mountMainWindow } from '../src/ui/main-window.js';
@@ -247,9 +248,15 @@ describe('the other windows', () => {
     mountMainWindow(player, { subscribe: (fn) => { emit = fn; fn(state); } }, { youtube: true });
     emit({ ...state, track: song('a') });
     expect(player.querySelector('[data-cmd=shuffle], [data-cmd=repeat], .spotify-mark')).toBeNull();
-    expect(player.querySelector('.brand').textContent.replace(/\s+/g, ' ').trim()).toBe('YouTube OPEN YOUTUBE');
+    expect(player.querySelector('.brand').textContent.replace(/\s+/g, ' ').trim()).toBe('View in YouTube');
     expect(player.querySelector('[data-part=open]').href).toBe(song('a').url);
     expect(player.querySelector('.bars').classList.contains('playing')).toBe(false);
+  });
+
+  test('the font of the names comes with the app, and with its license', () => {
+    const [, file] = /@font-face \{[^}]*url\('(\/fonts\/[^']+)'\)/.exec(readFileSync('src/styles.css', 'utf8'));
+    expect(existsSync(`public${file}`)).toBe(true);
+    expect(readFileSync('public/fonts/sixtyfour-OFL.txt', 'utf8')).toContain('SIL OPEN FONT LICENSE Version 1.1');
   });
 
   test('the queue shows every change at once or shortly, and redraws only then', async () => {

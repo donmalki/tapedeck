@@ -700,6 +700,9 @@ describe('the look of the windows', () => {
     await start();
     expect(title().querySelector('.logo-mark').textContent.trim()).toBe('[o=o]');
     expect(title().querySelector('.logo-mark').getAttribute('aria-hidden')).toBe('true');
+    expect(title().querySelector('.wordmark').textContent).toBe('Tapedeck');
+    // Once only: the name replaces the plain title.
+    expect(title().textContent.match(/Tapedeck/g)).toHaveLength(1);
     expect(title().firstElementChild.hasAttribute('data-menu')).toBe(true);
     expect(mainWindow().querySelector('.window-body .logo')).not.toBeNull();
     expect(mainWindow().textContent).toContain('Open the menu to log in.');
