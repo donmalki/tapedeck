@@ -1,6 +1,9 @@
 # Tapedeck
 
-A web-based music player.
+[![checks](https://github.com/donmalki/tapedeck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/donmalki/tapedeck/actions/workflows/ci.yml)
+
+A retro music player for Windows, like old-school Winamp. It plays from YouTube
+with no login, or from your own Spotify account (requires Spotify Premium).
 
 The code is public on GitHub, although this is a personal project. Feel free to copy
 and adapt as you see fit. 🏴‍☠️ Just not to make money: see [License](#license).

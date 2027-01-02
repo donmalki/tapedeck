@@ -1,0 +1,16 @@
+# Do not merge Dependabot's pull requests here: the next release would undo them.
+# Take the update into the project and publish it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /helper
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
